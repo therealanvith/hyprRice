@@ -98,6 +98,7 @@ window#waybar {
     background: transparent;
     border: none;
     padding: 0;
+    margin-right: 40px;   /* centred box: 40px margin shifts the music block 20px left */
 }
 
 #custom-prev,
