@@ -40,12 +40,24 @@
         "sort-by-number": true
     },
 	
+    "custom/prev": {
+        "format": "󰒮",
+        "on-click": "~/.config/hyprrice/waybar/mediascroll.sh previous",
+        "tooltip": false
+    },
+
+    "custom/next": {
+        "format": "󰒭",
+        "on-click": "~/.config/hyprrice/waybar/mediascroll.sh next",
+        "tooltip": false
+    },
+
     "custom/media": {
-    "format": "{}",
-    "return-type": "json",
-    "exec": "~/.config/hyprrice/waybar/mediascroll.sh",
-    "on-click": "playerctl play-pause",
-    "restart-interval": 1
+        "format": "{}",
+        "return-type": "json",
+        "exec": "~/.config/hyprrice/waybar/mediascroll.sh",
+        "on-click": "~/.config/hyprrice/waybar/mediascroll.sh toggle",
+        "escape": true
     },
     
 

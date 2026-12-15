@@ -202,3 +202,14 @@ tooltip {
     color: #cdd6f4;
     padding: 6px 10px;
 }
+
+#custom-prev,
+#custom-next {
+    padding: 0 8px;
+    color: #cdd6f4;
+}
+
+#custom-prev:hover,
+#custom-next:hover {
+    color: #89b4fa;
+}
