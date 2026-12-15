@@ -103,16 +103,17 @@ while :; do
     if [[ "$full" != "$last" ]]; then last=$full pos=0; fi
 
     if (( ${#full} <= WIDTH )); then
-        shown=$full        # waybar's min-length keeps the pill width fixed
+        shown=$full cls="\"${status,,}\""                  # pill hugs the title
     else
         padded="$full    "
         plen=${#padded}
         shown="${padded:pos}${padded:0:pos}"
         shown=${shown:0:WIDTH}
         [[ "$status" == "Playing" ]] && pos=$(( (pos + 1) % plen ))   # only scroll while playing
+        cls="\"${status,,}\", \"scrolling\""             # CSS gives the pill a fixed width
     fi
 
-    printf '{"text": "%s %s", "class": "%s", "tooltip": "%s"}\n' \
-        "$icon" "$(json_escape "$shown")" "${status,,}" "$(json_escape "$full ($player)")"
+    printf '{"text": "%s %s", "class": [%s], "tooltip": "%s"}\n' \
+        "$icon" "$(json_escape "$shown")" "$cls" "$(json_escape "$full ($player)")"
     sleep "$TICK"
 done

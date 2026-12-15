@@ -128,14 +128,18 @@ window#waybar {
     padding: 0 8px;
 }
 
-/* fixed width comes from "min-length" + "align" in the waybar config, so the
-   pill doesn't change size on play/pause; same font as the rest of the bar */
+/* the pill hugs short titles; while a long title scrolls it gets a fixed
+   width (.scrolling) so it doesn't wobble as the letters change */
 #custom-media {
     padding: 0 6px;
     border-radius: 0;
     font-size: 12px;
     font-weight: 500;
     transition: none;
+}
+
+#custom-media.scrolling {
+    min-width: 230px;
 }
 
 #custom-next {
