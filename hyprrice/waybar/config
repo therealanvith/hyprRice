@@ -22,9 +22,9 @@
         "network",
         "bluetooth",
         "wireplumber",
+        "battery",
         "power-profiles-daemon",
         "custom/nightlight",
-        "battery",
         "custom/dnd",
         "custom/power"
     ],	
@@ -83,25 +83,29 @@
     
 
     "temperature": {
-        "format": " {temperatureC}°C",
+        "format": "󰔏 {temperatureC}°C",
         "critical-threshold": 80,
-        "format-critical": " {temperatureC}°C"
+        "format-critical": "󰔏 {temperatureC}°C"
     },
 
     "network": {
         "interface": "wlan0",
-        "format-wifi": " {essid}",
+        "format-wifi": " {essid}",
+        "max-length": 16,
         "format-ethernet": " Ethernet",
         "format-disconnected": "󰖪 Disconnected",
-        "tooltip-format-wifi": "{signalStrength}%  {bandwidthDownBits}  {bandwidthUpBits}",
+        "tooltip-format-wifi": "{essid}  ·  {signalStrength}%  {bandwidthDownBits}  {bandwidthUpBits}",
         "on-click": "nmcli radio wifi toggle",
         "on-click-right": "kitty --class float-term -e nmtui"
     },
 
     "bluetooth": {
-        "format-on": "  On",
-        "format-off": "󰂲  Off",
-        "format-disabled": "󰂲  Off",
+        "format-on": "󰂯",
+        "format-off": "󰂲",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂱",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
         "format-connected": " {device_alias}",
         "on-click": "rfkill toggle bluetooth",
         "on-click-right": "blueman-manager",
@@ -161,7 +165,7 @@
     },
 
     "custom/power": {
-    "format": "⏻ ",
+    "format": "⏻",
     "tooltip-format": "Power Menu",
     "on-click": "wlogout -b 2",
     "interval": "once"

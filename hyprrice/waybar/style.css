@@ -1,6 +1,6 @@
 /* ===== GLOBAL ===== */
 * {
-    font-family: "Noto Sans", sans-serif;
+    font-family: "Noto Sans", "JetBrainsMono Nerd Font Propo", sans-serif;
     font-size: 13px;
     border: none;
     border-radius: 0;
@@ -255,3 +255,28 @@ tooltip {
 #power-profiles-daemon.performance { color: #f38ba8; }
 #power-profiles-daemon.power-saver { color: #a6e3a1; }
 #custom-nightlight.on { color: #f9e2af; }
+
+/* ===== RIGHT SIDE SPACING =====
+   One rule for every item so the gaps are even (overrides the per-module
+   paddings above). Bluetooth is icon-only; details are in tooltips. */
+#temperature,
+#network,
+#bluetooth,
+#wireplumber,
+#battery,
+#power-profiles-daemon,
+#custom-nightlight,
+#custom-dnd,
+#custom-power {
+    padding: 4px 8px;
+    margin: 0;
+}
+
+#bluetooth { color: #cdd6f4; }
+#bluetooth.connected { color: #89b4fa; }
+#bluetooth.off,
+#bluetooth.disabled { color: rgba(205, 214, 244, 0.4); }
+
+#custom-power {
+    padding: 4px 10px 4px 8px;
+}
