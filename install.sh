@@ -40,14 +40,18 @@ PKGS=(
 )
 
 pick_aur_helper() {
-  for h in paru yay; do command -v "$h" &>/dev/null && { echo "$h"; return; }; done
-  c "No AUR helper found, installing paru..." >&2
-  sudo pacman -S --needed --noconfirm base-devel git >&2
-  local tmp; tmp=$(mktemp -d)
-  git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin" >&2
-  (cd "$tmp/paru-bin" && makepkg -si --noconfirm >&2)
-  rm -rf "$tmp"
-  echo paru
+  if ! command -v yay &>/dev/null; then
+    c "yay not found, installing it..." >&2
+    # CachyOS ships yay in its own repos; fall back to building yay-bin from the AUR
+    if ! sudo pacman -S --needed --noconfirm yay >&2; then
+      sudo pacman -S --needed --noconfirm base-devel git >&2
+      local tmp; tmp=$(mktemp -d)
+      git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin" >&2
+      (cd "$tmp/yay-bin" && makepkg -si --noconfirm >&2)
+      rm -rf "$tmp"
+    fi
+  fi
+  echo yay
 }
 
 if (( INSTALL_PKGS )); then
