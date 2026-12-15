@@ -28,6 +28,22 @@ hl.bind(mod .. " + " .. "D", hl.dsp.exec_cmd("rofi -config ~/.config/hyprrice/ro
 
 hl.bind(mod .. " + " .. "Q", hl.dsp.window.close())
 
+-- windows: focus / move / resize with the arrow keys
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    hl.bind(mod .. " + " .. dir, hl.dsp.focus({ direction = dir }))
+    hl.bind(mod .. " + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
+end
+hl.bind(mod .. " + CTRL + left",  hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
+hl.bind(mod .. " + CTRL + right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+hl.bind(mod .. " + CTRL + up",    hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
+hl.bind(mod .. " + CTRL + down",  hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+
+-- clipboard history (cliphist)
+hl.bind(mod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu -p clipboard -config ~/.config/hyprrice/rofi/config.rasi | cliphist decode | wl-copy"))
+
 -- mouse
 
 hl.bind(mod .. " + " .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -175,7 +191,7 @@ hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO
 
 -- Fn+F3 - Volume Up
 
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 2 @DEFAULT_AUDIO_SINK@ 5%+"))
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"))
 
 -- Fn+F4 - Mute Mic
 
@@ -219,6 +235,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("dunst -config ~/.config/hyprrice/dunst/dunstrc")
     hl.exec_cmd("blueman-applet")
+    hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")   -- password prompts for GUI apps
+    hl.exec_cmd("hypridle")                                     -- dim / lock / screen off when idle
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("awww img ~/wallpapers/raw-1.png")
 end)

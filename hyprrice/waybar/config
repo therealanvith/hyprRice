@@ -72,7 +72,11 @@
         "exec": "~/.config/hyprrice/waybar/mediascroll.sh",
         "on-click": "~/.config/hyprrice/waybar/mediascroll.sh toggle",
         "escape": true,
-        "align": 0
+        "align": 0,
+        "on-click-right": "~/.config/hyprrice/waybar/mediascroll.sh raise",
+        "on-scroll-up": "~/.config/hyprrice/waybar/mediascroll.sh seek 5+",
+        "on-scroll-down": "~/.config/hyprrice/waybar/mediascroll.sh seek 5-",
+        "smooth-scrolling-threshold": 2
     },
     
 
@@ -103,6 +107,7 @@
     },
 
     "wireplumber": {
+        "max-volume": 150,
         "format": "{icon} {volume}%",
         "format-muted": "󰝟 Muted",
         "format-icons": ["󰕿", "󰖀", "󰕾"],

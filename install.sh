@@ -17,7 +17,7 @@ w() { printf '\e[1;33m[!]\e[0m %s\n' "$*"; }
 # ---------------------------------------------------------------- packages
 PKGS=(
   # core hyprland
-  hyprland hyprlock xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+  hyprland hyprlock hypridle xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   polkit-kde-agent qt5-wayland qt6-wayland
   # bar / launcher / notifications / logout / wallpaper
   waybar rofi dunst wlogout awww
@@ -28,13 +28,13 @@ PKGS=(
   # network / bluetooth
   networkmanager network-manager-applet bluez bluez-utils blueman
   # screenshot (snipper.sh) + clipboard + notifications
-  grim slurp wl-clipboard zenity libnotify
+  grim slurp wl-clipboard cliphist zenity libnotify
   # Fn-key helpers
   brightnessctl wdisplays gnome-calculator
   # theming
   breeze breeze-gtk breeze-icons papirus-icon-theme xsettingsd
   # fonts
-  ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
+  ttf-jetbrains-mono-nerd inter-font noto-fonts noto-fonts-emoji
   # waybar media module (pixel-exact scrolling)
   python-gobject
   # misc apps used by the rice

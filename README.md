@@ -49,3 +49,14 @@ Don't run `chsh`: fish stays the login shell for Niri.
 | `SUPER + SHIFT + S` / `Print` | snipper (region screenshot) |
 | `SUPER + 1-9` / `SUPER + SHIFT + 1-9` | switch / move to workspace |
 | `SUPER + scroll` | cycle workspaces |
+| `SUPER + arrows` | move focus |
+| `SUPER + SHIFT + arrows` | move window |
+| `SUPER + CTRL + arrows` | resize window |
+| `SUPER + F` / `SUPER + M` | fullscreen / maximize |
+| `SUPER + V` | toggle floating |
+| `SUPER + SHIFT + V` | clipboard history (cliphist) |
+| `SUPER + SHIFT + Return` | floating kitty |
+
+**Music block (top centre):** click = play/pause, scroll = seek ±5 s, right-click = jump to the player's window, ⏮ ⏭ = previous/next. Hidden when nothing is playing.
+
+**Idle (hypridle):** dim after 2.5 min, lock at 5 min, screen off at 5.5 min, suspend at 30 min. Volume keys stop at 150%.

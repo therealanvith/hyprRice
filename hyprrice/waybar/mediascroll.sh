@@ -4,6 +4,8 @@
 #   mediascroll.sh cover                 -> print album-art path, or nothing (image#cover)
 #   mediascroll.sh button <icon>         -> print <icon> only while a player is active (prev/next)
 #   mediascroll.sh toggle|next|previous  -> control the player currently shown
+#   mediascroll.sh seek 5+|5-            -> seek the shown player
+#   mediascroll.sh raise                 -> focus the playing app's window
 # The loop sends SIGRTMIN+$SIG to waybar when the cover or visibility changes,
 # so the cover and buttons only re-run then instead of polling.
 export LC_ALL=C.UTF-8   # count/slice characters, not bytes (system locale is not UTF-8)
@@ -22,6 +24,24 @@ case "${1:-}" in
     toggle)
         p=$(cat "$RUN/player" 2>/dev/null)
         if [[ -n "$p" ]]; then playerctl -p "$p" play-pause; else playerctl play-pause; fi
+        exit ;;
+    seek)
+        # scroll on the title: seek the shown player (if it can) by $2 seconds, e.g. 5+ / 5-
+        p=$(cat "$RUN/player" 2>/dev/null)
+        [[ -n "$p" ]] && playerctl -p "$p" position "$2"
+        exit ;;
+    raise)
+        # right-click: focus the window of the app that's playing. The plasma
+        # mirror has no window, so try the shown player first, then the others.
+        shown=$(cat "$RUN/player" 2>/dev/null)
+        for p in $shown $(playerctl -l 2>/dev/null); do
+            pid=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+                --method org.freedesktop.DBus.GetConnectionUnixProcessID "org.mpris.MediaPlayer2.$p" 2>/dev/null | grep -o '[0-9]\+' | tail -1)
+            [[ -n "$pid" ]] || continue
+            if hyprctl clients -j | grep -q "\"pid\": $pid,"; then
+                hyprctl dispatch "hl.dsp.focus({ window = \"pid:$pid\" })" >/dev/null; exit
+            fi
+        done
         exit ;;
     next|previous)
         # The shown player may not support skipping (plasma-browser-integration
