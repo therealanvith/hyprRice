@@ -42,6 +42,29 @@ Don't run `chsh`: fish stays the login shell for Niri.
 | `home/.bashrc`    | `~/.bashrc`                          |
 | `local/bin/*`     | `~/.local/bin/`                      |
 | `wallpapers/*`    | `~/wallpapers/`                      |
+| `config/eww`      | `~/.config/eww` (desktop widgets)    |
+| `config/matugen`  | `~/.config/matugen` (wallpaper colours) |
+| `local/share/icons/dock`, `local/share/fonts` | `~/.local/share/...` (dock icons, Quicksand + Michroma) |
+
+## Desktop widgets (eww)
+
+On an empty workspace the desktop shows a Rainmeter "Mond"-style clock, a now-playing card,
+system-stat rings and a mac-style dock, all frosted with Hyprland blur.
+
+- **Clock**: day / date / time plus a greeting and the weather (`config/eww/scripts/greet.sh`:
+  set `NAME`, and `CITY` if IP-based location is wrong). The day font is **Anurati**, which is
+  personal-use only and not included: get it from <https://www.dafont.com/anurati.font>.
+- **Dock**: apps live in `~/.config/eww/dock-apps.json`. Left-click opens, **right-click picks an
+  icon up and left-click on another drops it there** (the order is saved).
+- **Now playing**: cover art, cover-tinted card, progress bar and controls (needs the Plasma
+  Integration extension, see above). The waybar music pill hides on empty workspaces.
+- Restart the widgets: `~/.config/eww/launch.sh`
+
+### Wallpaper colours
+
+`~/.config/eww/scripts/theme.sh [wallpaper]` runs matugen on the wallpaper and recolours waybar,
+kitty, rofi, dunst, window borders, the lock screen and the widgets, then reloads them.
+The lock screen (`hyprlock`) uses the same Mond layout.
 
 ## Keybinds
 

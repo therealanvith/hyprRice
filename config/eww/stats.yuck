@@ -1,0 +1,23 @@
+;; System stats rings, bottom-left corner
+
+(defwidget ring [value icon text tip]
+  (box :class "ring" :orientation "v" :space-evenly false :tooltip tip
+    (circular-progress :class "ringbar" :width 46 :height 46 :value value :thickness 4 :start-at 75 :clockwise true
+      (label :class "ringicon" :text icon))
+    (label :class "ringtext" :text text)))
+
+(defwidget stats []
+  (box :class "statscard" :orientation "h" :space-evenly false :halign "start" :valign "end"
+    (ring :value {EWW_CPU.avg} :icon "󰻠" :text "${round(EWW_CPU.avg, 0)}%" :tip "CPU")
+    (ring :value {EWW_RAM.used_mem_perc} :icon "󰍛" :text "${round(EWW_RAM.used_mem_perc, 0)}%" :tip "Memory")
+    (ring :value {EWW_BATTERY.total_avg} :icon "󰁹" :text "${round(EWW_BATTERY.total_avg, 0)}%" :tip "Battery")
+    (ring :value {EWW_TEMPS.K10TEMP_TCTL} :icon "󰔏" :text "${round(EWW_TEMPS.K10TEMP_TCTL, 0)}°" :tip "CPU Temperature")))
+
+(defwindow stats
+  :monitor 0
+  :geometry (geometry :x "24px" :y "24px" :width "320px" :height "110px" :anchor "bottom left")
+  :stacking "bottom"
+  :namespace "eww-stats"
+  :exclusive false
+  :focusable false
+  (stats))

@@ -44,6 +44,8 @@ PKGS=(
   python-gobject
   # misc apps used by the rice
   mpv nautilus
+  # desktop widgets (Mond clock, dock, now playing, stats) + wallpaper colours
+  eww matugen jq imagemagick
 )
 
 pick_aur_helper() {
@@ -131,6 +133,14 @@ mkdir -p "$HOME/.local/bin"
 for f in "$REPO_DIR"/local/bin/*; do
   backup_and_link "$f" "$HOME/.local/bin/$(basename "$f")"
 done
+# desktop widgets (eww) + wallpaper theming (matugen)
+backup_and_link "$REPO_DIR/config/eww" "$HOME/.config/eww"
+backup_and_link "$REPO_DIR/config/matugen" "$HOME/.config/matugen"
+sed -i "s|\"~/|\"$HOME/|g" "$HOME/.config/eww/dock-apps.json"   # eww can't expand ~ in icon paths
+chmod +x "$HOME/.config/eww/launch.sh" "$HOME/.config/eww/scripts/"*.sh
+mkdir -p "$HOME/.local/share/icons/dock" "$HOME/.local/share/fonts"
+cp "$REPO_DIR"/local/share/icons/dock/*.png "$HOME/.local/share/icons/dock/"
+cp -n "$REPO_DIR"/local/share/fonts/*.ttf "$HOME/.local/share/fonts/" 2>/dev/null || true
 mkdir -p "$HOME/wallpapers" "$HOME/Pictures/Screenshots"
 cp -n "$REPO_DIR"/wallpapers/* "$HOME/wallpapers/" 2>/dev/null || true
 
@@ -145,7 +155,17 @@ fi
 
 fc-cache -f >/dev/null 2>&1 || true
 
+# colour everything from the wallpaper (waybar, kitty, rofi, dunst, borders, lock screen, widgets)
+if command -v matugen &>/dev/null; then
+  c "Generating colours from the wallpaper"
+  "$HOME/.config/eww/scripts/theme.sh" || w "matugen failed; the shipped default colours are used"
+fi
+
 c "Done! Niri is unchanged. To use the rice, log out and pick 'Hyprland' at the login screen."
 if [[ -d "$BACKUP_DIR" ]]; then c "Old configs saved in $BACKUP_DIR"; fi
+if ! fc-list | grep -qi anurati; then
+  c "Optional: for the Mond clock's day font, get Anurati (personal use) from https://www.dafont.com/anurati.font"
+  c "  and put Anurati-Regular.otf in ~/.local/share/fonts (falls back to Michroma until then)"
+fi
 c "For album art in the bar, add the Plasma Integration extension in Brave:"
 c "  https://chromewebstore.google.com/detail/cimiefiiaegbelhefglklhhakcgmhkai"

@@ -1,0 +1,53 @@
+;; macOS-style dock (click to launch, dot = running)
+;; REORDER: right-click an icon to pick it up, left-click another icon to drop it there
+;; DIVIDER: the entry with "desktop": "-sep-" in dock-apps.json is the thin line
+;;          (right-click again to cancel)
+;;
+;; HOW TO EDIT: the apps live in ~/.config/eww/dock-apps.json, one {...} per app,
+;; in dock order. Reordering with right-click rewrites that file for you.
+;;   name     tooltip text
+;;   desktop  launcher name = the .desktop file name without ".desktop"
+;;            (find them: ls /usr/share/applications ~/.local/share/applications)
+;;   icon     full path to a .png or .svg
+;;            (find one: find /usr/share/icons -iname '*appname*')
+;;   cls      window class(es) for the "running" dot, lower-case, "a|b" for several
+;;            (see open ones: hyprctl clients -j | jq -r '.[].class')
+;; Apply manual changes: ~/.config/eww/launch.sh
+
+(defvar dock_pick "")   ; desktop id of the icon picked up with right-click
+
+(defpoll dock_apps :interval "1h" :initial "[]" `jq -c . ~/.config/eww/dock-apps.json`)
+
+;; space-separated, lower-cased window classes of open apps
+(defpoll running :interval "2s" :initial ""
+  `hyprctl clients -j | jq -r '[.[].class | ascii_downcase] | unique | join(" ")'`)
+
+(defwidget dockapp [app]
+  (box :class "dockapp" :orientation "v" :space-evenly false :valign "end"
+    ;; divider entry ("desktop": "-sep-"): a thin line, right-click to move it too
+    (eventbox :class "dockbtn sepbtn" :visible {app.desktop == "-sep-"} :vexpand true
+              :onrightclick "~/.config/eww/scripts/dock-pick.sh ${app.desktop} &"
+              :onclick "~/.config/eww/scripts/dock-click.sh ${app.desktop} &"
+      (box :class {dock_pick == app.desktop ? "docksep picked" : "docksep"} :vexpand true))
+    (box :visible {app.desktop != "-sep-"} :orientation "v" :space-evenly false
+      (eventbox :class "dockbtn"
+                :tooltip {app.name}
+                :cursor "pointer"
+                :onclick "~/.config/eww/scripts/dock-click.sh ${app.desktop} &"
+                :onrightclick "~/.config/eww/scripts/dock-pick.sh ${app.desktop} &"
+        (box :class {dock_pick == app.desktop ? "dockicon picked" : "dockicon"} :style "background-image: url('${app.icon}');"))
+      (box :class {matches(running, "(^| )(${app.cls})( |$)") ? "dockdot on" : "dockdot"} :halign "center"))))
+
+(defwidget dock []
+  (box :class {dock_pick == "" ? "dockbar" : "dockbar picking"} :orientation "h" :space-evenly false :halign "center" :valign "end"
+    (for app in dock_apps
+      (dockapp :app app))))
+
+(defwindow dock
+  :monitor 0
+  :geometry (geometry :x "0px" :y "14px" :width "100%" :height "112px" :anchor "bottom center")
+  :stacking "bottom"
+  :namespace "eww-dock"
+  :exclusive false
+  :focusable false
+  (dock))

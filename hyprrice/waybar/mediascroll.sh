@@ -69,6 +69,8 @@ esac
 
 json_escape() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\t'/ }; s=${s//$'\n'/ }; printf '%s' "$s"; }
 notify_waybar() { pkill -RTMIN+$SIG -x waybar 2>/dev/null; }
+# true when the focused workspace has no windows (the desktop widgets show the song there)
+ws_empty() { [[ $(hyprctl activeworkspace -j 2>/dev/null | jq -r '.windows // 1') == 0 ]]; }
 
 # Save the current track's art into $RUN and point $RUN/cover at it.
 fetch_cover() {
@@ -89,6 +91,19 @@ fetch_cover() {
 pos=0 last="" last_art="" last_player="" active=0
 : > "$RUN/player"; : > "$RUN/cover"
 while :; do
+    # On an empty workspace the eww now-playing card is visible, so hide the pill
+    # (the track is remembered; the cover is re-fetched when it comes back).
+    if ws_empty; then
+        if (( active )); then
+            : > "$RUN/player"; : > "$RUN/cover"; rm -f "$RUN"/cover-*.img
+            active=0 last_art=""          # cover is re-fetched when the pill comes back
+            notify_waybar
+        fi
+        printf '{"text": "", "class": "hidden"}\n'
+        sleep "$TICK"
+        continue
+    fi
+
     # One playerctl call. Best player = Playing over Paused, then the one with the
     # richest metadata (album art, artist). Brave's own MPRIS entry has neither and
     # swaps the song for the tab title when paused; its plasma-browser-integration
