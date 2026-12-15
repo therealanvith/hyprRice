@@ -17,7 +17,7 @@ from gi.repository import Pango, PangoCairo
 
 title = sys.argv[1]
 width = float(sys.argv[2]) if len(sys.argv) > 2 else 220
-font = sys.argv[3] if len(sys.argv) > 3 else "Inter, Noto Sans, sans-serif Medium 12px"
+font = sys.argv[3] if len(sys.argv) > 3 else "Noto Sans, sans-serif Medium 12px"
 
 layout = Pango.Layout.new(PangoCairo.FontMap.get_default().create_context())
 layout.set_font_description(Pango.FontDescription.from_string(font))

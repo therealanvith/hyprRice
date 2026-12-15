@@ -34,7 +34,7 @@ PKGS=(
   # theming
   breeze breeze-gtk breeze-icons papirus-icon-theme xsettingsd
   # fonts
-  ttf-jetbrains-mono-nerd inter-font noto-fonts noto-fonts-emoji
+  ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
   # waybar media module (pixel-exact scrolling)
   python-gobject
   # misc apps used by the rice
