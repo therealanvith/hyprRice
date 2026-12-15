@@ -22,6 +22,8 @@
         "network",
         "bluetooth",
         "wireplumber",
+        "power-profiles-daemon",
+        "custom/nightlight",
         "battery",
         "custom/dnd",
         "custom/power"
@@ -123,13 +125,32 @@
         "tooltip": false
     },
 
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power mode: {profile} (click to change)",
+        "format-icons": {
+            "power-saver": "󰌪",
+            "balanced": "󰗑",
+            "performance": "󰓅",
+            "default": "󰗑"
+        }
+    },
+
+    "custom/nightlight": {
+        "exec": "~/.local/bin/nightlight.sh status",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 9,
+        "on-click": "~/.local/bin/nightlight.sh toggle"
+    },
+
     "battery": {
         "format": "{icon} {capacity}%",
         "format-charging": "󰂄 {capacity}%",
         "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
         "states": {
-            "warning": 30,
-            "critical": 15
+            "warning": 20,
+            "critical": 10
         }
     },
 

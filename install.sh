@@ -28,7 +28,9 @@ PKGS=(
   # network / bluetooth
   networkmanager network-manager-applet bluez bluez-utils blueman
   # screenshot (snipper.sh) + clipboard + notifications
-  grim slurp wl-clipboard cliphist zenity libnotify
+  grim slurp swappy wl-clipboard cliphist libnotify
+  # night light / power modes
+  hyprsunset power-profiles-daemon
   # Fn-key helpers
   brightnessctl wdisplays gnome-calculator
   # theming
@@ -74,6 +76,7 @@ if (( INSTALL_PKGS )); then
   c "Enabling services"
   sudo systemctl enable --now NetworkManager.service || true
   sudo systemctl enable --now bluetooth.service || true
+  sudo systemctl enable --now power-profiles-daemon.service || true
   systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true
 fi
 
@@ -100,6 +103,11 @@ for q in qt5ct qt6ct; do
   mkdir -p "$HOME/.config/$q/colors"
   cp -n "$REPO_DIR/config/$q/colors/"* "$HOME/.config/$q/colors/" 2>/dev/null || true
 done
+# swappy (screenshot editor) settings: only if you don't have your own
+if [[ ! -e "$HOME/.config/swappy/config" ]]; then
+  mkdir -p "$HOME/.config/swappy"
+  cp "$REPO_DIR/config/swappy/config" "$HOME/.config/swappy/config"
+fi
 # EasyEffects preset: only if you don't have one yet
 if [[ ! -e "$HOME/.config/easyeffects" ]]; then
   mkdir -p "$HOME/.config/easyeffects"

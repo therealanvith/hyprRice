@@ -46,7 +46,7 @@ Don't run `chsh`: fish stays the login shell for Niri.
 | `SUPER + Q` | close window |
 | `SUPER + L` | lock (hyprlock) |
 | `SUPER + Escape` | wlogout |
-| `SUPER + SHIFT + S` / `Print` | snipper (region screenshot) |
+| `SUPER + SHIFT + S` / `Print` | screenshot a region: copied + saved to ~/Pictures/Screenshots; click the notification to edit (swappy) |
 | `SUPER + 1-9` / `SUPER + SHIFT + 1-9` | switch / move to workspace |
 | `SUPER + scroll` | cycle workspaces |
 | `SUPER + arrows` | move focus |
@@ -56,7 +56,12 @@ Don't run `chsh`: fish stays the login shell for Niri.
 | `SUPER + V` | toggle floating |
 | `SUPER + SHIFT + V` | clipboard history (cliphist) |
 | `SUPER + SHIFT + Return` | floating kitty |
+| `SUPER + S` / `SUPER + ALT + S` | show/hide scratchpad / send window there |
+| `SUPER + N` | bring back last notification |
+| 3-finger swipe | switch workspace |
 
 **Music block (top centre):** click = play/pause, scroll = seek ±5 s, right-click = jump to the player's window, ⏮ ⏭ = previous/next. Hidden when nothing is playing.
 
 **Idle (hypridle):** dim after 2.5 min, lock at 5 min, screen off at 5.5 min, suspend at 30 min. Volume keys stop at 150%.
+
+**Also:** battery warnings at 20% and 10%; night light warm from 19:30 to 7:00 (moon icon in the bar toggles it); power mode icon in the bar (click to cycle); picture-in-picture videos float in the corner; file dialogs float centred.

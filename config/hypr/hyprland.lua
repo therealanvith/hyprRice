@@ -41,6 +41,16 @@ hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = 
 hl.bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 
+-- scratchpad: a hidden workspace you can pop in and out
+hl.bind(mod .. " + S", hl.dsp.workspace.toggle_special("scratch"))
+hl.bind(mod .. " + ALT + S", hl.dsp.window.move({ workspace = "special:scratch" }))
+
+-- bring back the last dismissed notification
+hl.bind(mod .. " + N", hl.dsp.exec_cmd("dunstctl history-pop"))
+
+-- touchpad: three-finger swipe left/right switches workspace
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
 -- clipboard history (cliphist)
 hl.bind(mod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu -p clipboard -config ~/.config/hyprrice/rofi/config.rasi | cliphist decode | wl-copy"))
 
@@ -111,6 +121,27 @@ hl.window_rule({
     float = true,
     size = { 600, 400 },
     center = true,
+})
+
+-- picture-in-picture videos: small, floating, on top, bottom-right corner
+hl.window_rule({
+    name  = "pip",
+    match = { title = "^(Picture.in.[Pp]icture)$" },
+    float = true,
+    pin = true,
+    keep_aspect_ratio = true,
+    size = { 480, 270 },
+    move = { "100%-w-20", "100%-w-20" },
+    no_initial_focus = true,
+})
+
+-- file pickers / save dialogs: float in the middle instead of tiling
+hl.window_rule({
+    name  = "file-dialogs",
+    match = { title = "^(Open File|Open Files|Save File|Save As|Open Folder|Select Folder|Select a File|File Upload|Choose Files)(.*)$" },
+    float = true,
+    center = true,
+    size = { "60%", "65%" },
 })
 
 -- Switch workspaces with mod + [1-9]
@@ -239,6 +270,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")                                     -- dim / lock / screen off when idle
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("hyprsunset")                                   -- night light (schedule in hyprsunset.conf)
+    hl.exec_cmd("~/.local/bin/battery-notify.sh")               -- low-battery warnings
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("awww img ~/wallpapers/raw-1.png")
 end)

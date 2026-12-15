@@ -49,7 +49,7 @@
 
     corner_radius = 12
     timeout = 5
-    mouse_left_click = close_current
+    mouse_left_click = do_action, close_current   # click runs the notification's action (e.g. edit screenshot)
     mouse_right_click = do_action
 
 [urgency_low]

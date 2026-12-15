@@ -1,27 +1,14 @@
 #!/usr/bin/env bash
+# Snipping-tool style screenshot:
+#   select a region -> copied to the clipboard and saved to ~/Pictures/Screenshots
+#   -> a notification pops up; click it to open the image in swappy to draw on it.
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+FILE="$DIR/Screenshot_$(date +%Y%m%d_%H%M%S).png"
 
-# 1. Create a temporary file to hold the capture safely
-TEMP_FILE=$(mktemp /tmp/screenshot_XXXXXX.png)
+slurp | grim -g - "$FILE" || { rm -f "$FILE"; exit 1; }   # Esc while selecting = cancel
+wl-copy --type image/png < "$FILE"
 
-# 2. Freeze the screen and select region (Windows Snipping style)
-if ! slurp | grim -g - "$TEMP_FILE"; then
-    rm -f "$TEMP_FILE"
-    exit 1
-fi
-
-# 3. Immediately copy it to the clipboard
-cat "$TEMP_FILE" | wl-copy --type image/png
-
-# 4. Trigger a "Save As" window using Zenity default location (~/Pictures)
-SAVE_PATH=$(zenity --file-selection --save --confirm-overwrite \
-    --filename="$HOME/Pictures/Screenshot_$(date +%Y%m%d_%H%M%S).png" \
-    --title="Save Screenshot")
-
-# 5. Move the temp file if a location was chosen, otherwise discard safely
-if [ -n "$SAVE_PATH" ]; then
-    mv "$TEMP_FILE" "$SAVE_PATH"
-    notify-send "Screenshot Saved" "Saved to: $SAVE_PATH\n& copied to clipboard!" -i camera
-else
-    rm -f "$TEMP_FILE"
-    notify-send "Screenshot Copied" "Copied to clipboard (Save canceled)" -i camera
-fi
+action=$(notify-send -a Screenshot -i "$FILE" -t 6000 --action=default=Edit --wait \
+    "Screenshot copied" "Click to edit · saved in Pictures/Screenshots")
+[[ "$action" == "default" ]] && swappy -f "$FILE"

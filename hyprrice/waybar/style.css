@@ -244,3 +244,14 @@ tooltip {
     padding: 6px 10px;
 }
 
+
+/* ===== POWER MODE / NIGHT LIGHT ===== */
+#power-profiles-daemon,
+#custom-nightlight {
+    padding: 4px 8px;
+    color: #cdd6f4;
+}
+
+#power-profiles-daemon.performance { color: #f38ba8; }
+#power-profiles-daemon.power-saver { color: #a6e3a1; }
+#custom-nightlight.on { color: #f9e2af; }
