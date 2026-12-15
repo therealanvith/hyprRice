@@ -66,7 +66,7 @@ if (( INSTALL_PKGS )); then
     for p in "${PKGS[@]}"; do
       "$HELPER" -S --needed --noconfirm "$p" || FAILED+=("$p")
     done
-    (( ${#FAILED[@]} )) && w "Could not install: ${FAILED[*]}"
+    if (( ${#FAILED[@]} )); then w "Could not install: ${FAILED[*]}"; fi
   fi
 
   c "Enabling services"
@@ -112,4 +112,4 @@ fi
 fc-cache -f >/dev/null 2>&1 || true
 
 c "Done! Log out and pick 'Hyprland' in your display manager (SDDM on CachyOS)."
-[[ -d "$BACKUP_DIR" ]] && c "Old configs saved in $BACKUP_DIR"
+if [[ -d "$BACKUP_DIR" ]]; then c "Old configs saved in $BACKUP_DIR"; fi
