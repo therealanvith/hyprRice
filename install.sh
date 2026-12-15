@@ -31,6 +31,9 @@ PKGS=(
   grim slurp swappy wl-clipboard cliphist libnotify
   # night light / power modes
   hyprsunset power-profiles-daemon
+  # album art + correct song info for Brave in the music block (needs the
+  # "Plasma Integration" browser extension too; link printed at the end)
+  plasma-browser-integration
   # Fn-key helpers
   brightnessctl wdisplays gnome-calculator
   # theming
@@ -135,3 +138,5 @@ fc-cache -f >/dev/null 2>&1 || true
 
 c "Done! Niri is unchanged. To use the rice, log out and pick 'Hyprland' at the login screen."
 if [[ -d "$BACKUP_DIR" ]]; then c "Old configs saved in $BACKUP_DIR"; fi
+c "For album art in the bar, add the Plasma Integration extension in Brave:"
+c "  https://chromewebstore.google.com/detail/cimiefiiaegbelhefglklhhakcgmhkai"

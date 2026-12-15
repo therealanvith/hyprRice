@@ -13,6 +13,12 @@ cd hyprRice
 
 Existing configs are moved to `~/.dotfiles-backup/<timestamp>/` before being replaced.
 
+## Album art for Brave
+
+`install.sh` installs `plasma-browser-integration`; also add the **Plasma Integration** extension in Brave
+(https://chromewebstore.google.com/detail/cimiefiiaegbelhefglklhhakcgmhkai). Without it the music block
+still works, just with a placeholder icon instead of the cover.
+
 ## Living next to Niri
 
 This rice is installed **alongside** CachyOS's default Niri session and never touches it:
