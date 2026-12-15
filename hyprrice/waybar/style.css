@@ -257,8 +257,8 @@ tooltip {
 #custom-nightlight.on { color: #f9e2af; }
 
 /* ===== RIGHT SIDE SPACING =====
-   One rule for every item so the gaps are even (overrides the per-module
-   paddings above). Bluetooth is icon-only; details are in tooltips. */
+   One rule for every item so the gaps are even and tight (overrides the
+   per-module paddings above). Bluetooth is icon-only; details in tooltips. */
 #temperature,
 #network,
 #bluetooth,
@@ -268,7 +268,7 @@ tooltip {
 #custom-nightlight,
 #custom-dnd,
 #custom-power {
-    padding: 4px 8px;
+    padding: 4px 5px;
     margin: 0;
 }
 
@@ -278,5 +278,5 @@ tooltip {
 #bluetooth.disabled { color: rgba(205, 214, 244, 0.4); }
 
 #custom-power {
-    padding: 4px 10px 4px 8px;
+    padding: 4px 8px 4px 5px;
 }

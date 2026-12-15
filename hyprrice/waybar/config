@@ -91,7 +91,6 @@
     "network": {
         "interface": "wlan0",
         "format-wifi": " {essid}",
-        "max-length": 16,
         "format-ethernet": " Ethernet",
         "format-disconnected": "󰖪 Disconnected",
         "tooltip-format-wifi": "{essid}  ·  {signalStrength}%  {bandwidthDownBits}  {bandwidthUpBits}",
