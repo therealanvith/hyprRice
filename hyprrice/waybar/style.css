@@ -128,11 +128,20 @@ window#waybar {
     padding: 0 8px;
 }
 
+/* monospace + fixed-length text from mediascroll.sh = the pill never changes
+   width, so nothing shifts on play/pause or while scrolling */
 #custom-media {
     padding: 0 6px;
     border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font Mono";
     font-size: 12px;
     font-weight: 500;
+    transition: none;
+}
+
+#custom-prev,
+#custom-next {
+    font-family: "JetBrainsMono Nerd Font Mono";
 }
 
 #custom-next {
