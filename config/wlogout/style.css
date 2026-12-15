@@ -1,0 +1,65 @@
+/* Fullscreen overlay - richer dark tint for better legibility */
+window {
+    background-color: rgba(10, 10, 15, 0.65);
+}
+
+/* Container spacing layout adjustment */
+grid {
+    margin: 150px; /* Pulls the grid slightly tighter toward the center */
+}
+
+/* Premium Button Styling */
+button {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    color: rgba(255, 255, 255, 0.85);
+    
+    font-family: "JetBrains Mono", "Noto Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    
+    /* Perfect Icon Layout Tuning */
+    background-repeat: no-repeat;
+    background-position: center 30%; /* Lifts the icon up slightly */
+    background-size: 56px;           /* Elegantly scales down the icons */
+    
+    /* Pushes text down perfectly away from the icon */
+    text-shadow: none;
+    padding-top: 90px; 
+    
+    /* Super smooth transitional physics */
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Premium Interactive Hover & Focus Feedback States */
+button:hover,
+button:active,
+button:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    
+    /* Creates a subtle, high-end neon/white backing glow aura */
+    box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.5), 
+                inset 0px 0px 12px rgba(255, 255, 255, 0.05);
+    
+    outline: none;
+}
+
+/* Individual Icon Mappings */
+#lock {
+    background-image: url("/usr/share/wlogout/icons/lock.png");
+}
+
+#logout {
+    background-image: url("/usr/share/wlogout/icons/logout.png");
+}
+
+#shutdown {
+    background-image: url("/usr/share/wlogout/icons/shutdown.png");
+}
+
+#reboot {
+    background-image: url("/usr/share/wlogout/icons/reboot.png");
+}

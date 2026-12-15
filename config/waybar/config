@@ -1,0 +1,116 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 4,
+    "margin-top": 6,
+    "margin-left": 8,
+    "margin-right": 8,
+
+    "modules-left": [
+	    "custom/arch",
+        "custom/launcher",
+        "hyprland/workspaces"
+    ],
+
+    "modules-center": [
+        "custom/prev",
+        "custom/media",
+        "custom/next"
+    ],
+
+    "modules-right": [
+        "temperature",
+        "network",
+        "bluetooth",
+        "wireplumber",
+        "battery",
+        "custom/dnd",
+        "custom/power"
+    ],	
+
+    "custom/arch": {
+        "format": "  ",
+        "on-click": "rofi -show drun",
+        "tooltip": false
+    },
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "sort-by-number": true
+    },
+	
+    "custom/media": {
+    "format": "{}",
+    "return-type": "json",
+    "exec": "~/.config/waybar/mediascroll.sh",
+    "on-click": "playerctl play-pause",
+    "restart-interval": 1
+    },
+    
+
+    "temperature": {
+        "format": " {temperatureC}°C",
+        "critical-threshold": 80,
+        "format-critical": " {temperatureC}°C"
+    },
+
+    "network": {
+        "interface": "wlan0",
+        "format-wifi": " {essid}",
+        "format-ethernet": " Ethernet",
+        "format-disconnected": "󰖪 Disconnected",
+        "tooltip-format-wifi": "{signalStrength}%  {bandwidthDownBits}  {bandwidthUpBits}",
+        "on-click": "nmcli radio wifi toggle",
+        "on-click-right": "kitty --class float-term -e nmtui"
+    },
+
+    "bluetooth": {
+        "format-on": "  On",
+        "format-off": "󰂲  Off",
+        "format-disabled": "󰂲  Off",
+        "format-connected": " {device_alias}",
+        "on-click": "rfkill toggle bluetooth",
+        "on-click-right": "blueman-manager",
+        "tooltip-format": "{controller_address} | {num_connections} connected"
+    },
+
+    "wireplumber": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 Muted",
+        "format-icons": ["󰕿", "󰖀", "󰕾"],
+        "on-click": "pavucontrol"
+    },
+
+    "custom/dnd": {
+        "format": "{}",
+        "return-type": "json",
+        "exec": "~/.config/waybar/dnd.sh status",
+        "on-click": "~/.config/waybar/dnd.sh toggle",
+        "interval": 2,
+        "tooltip": false
+    },
+
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "states": {
+            "warning": 30,
+            "critical": 15
+        }
+    },
+
+    "custom/launcher": {
+        "format": "",
+        "on-click": "rofi -show drun",
+        "tooltip": false
+    },
+
+    "custom/power": {
+    "format": "⏻ ",
+    "tooltip-format": "Power Menu",
+    "on-click": "wlogout -b 2",
+    "interval": "once"
+}
+}

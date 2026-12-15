@@ -1,0 +1,204 @@
+/* ===== GLOBAL ===== */
+* {
+    font-family: "SF Pro Display", "Inter", sans-serif;
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #cdd6f4;
+}
+
+/* ===== BAR BACKGROUND ===== */
+.modules-left,
+.modules-center,
+.modules-right {
+    background: rgba(15, 18, 30, 0.75);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0 8px;
+}
+
+/* ===== ALL MODULES ===== */
+#workspaces,
+#custom-media,
+#temperature,
+#network,
+#wireplumber,
+#battery,
+#custom-launcher,
+#custom-power {
+    padding: 4px 10px;
+    color: #cdd6f4;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#arch logo 
+#custom-arch {
+    color: #1793d1;
+    font-size: 16px;
+    padding-left: 10px;
+    padding-right: 12px;
+    margin-right: 5px;
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans Symbols";
+}
+
+/* ===== WORKSPACES ===== */
+#workspaces {
+    background: transparent;
+    padding: 2px 4px;
+}
+
+#workspaces button {
+    padding: 2px 10px;
+    color: rgba(205, 214, 244, 0.4);
+    background: transparent;
+    border-radius: 8px;
+    border: none;
+    transition: all 0.2s ease;
+    min-width: 28px;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cdd6f4;
+}
+
+#workspaces button.active {
+    background: rgba(137, 180, 250, 0.15);
+    color: #89b4fa;
+    font-weight: 600;
+}
+
+#workspaces button.urgent {
+    background: rgba(243, 139, 168, 0.2);
+    color: #f38ba8;
+}
+
+/* ===== LAUNCHER ===== */
+#custom-launcher {
+    font-size: 16px;
+    color: #89b4fa;
+    padding: 4px 12px;
+    border-radius: 8px;
+}
+
+#custom-launcher:hover {
+    background: rgba(137, 180, 250, 0.12);
+}
+
+/* ===== MPRIS ===== */
+#custom-media {
+    background: rgba(20, 20, 30, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 4px 16px;
+    color: #cdd6f4;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#custom-media.stopped {
+    all: unset;
+}
+
+
+#custom-media:hover {
+    background: rgba(30, 215, 96, 0.2);
+}
+
+/* ===== TEMPERATURE ===== */
+#temperature {
+    color: #a6e3a1;
+}
+
+#temperature.critical {
+    color: #f38ba8;
+}
+
+/* ===== NETWORK ===== */
+#network {
+    color: #89b4fa;
+}
+
+#network.disconnected {
+    color: #f38ba8;
+}
+
+/* ===== VOLUME ===== */
+#wireplumber {
+    color: #cba6f7;
+}
+
+#wireplumber.muted {
+    color: rgba(205, 214, 244, 0.3);
+}
+
+/* ===== BATTERY ===== */
+#battery {
+    color: #a6e3a1;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+#battery.warning {
+    color: #f9e2af;
+}
+
+#battery.critical {
+    color: #f38ba8;
+    animation: blink 1s step-start infinite;
+}
+
+#battery.charging {
+    color: #a6e3a1;
+}
+
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+
+/* ===== DND ===== */
+#custom-dnd {
+    padding: 4px 10px; 
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#custom-dnd.dnd-off {
+    color: #7aa2f7; 
+}
+
+#custom-dnd.dnd-on {
+    color: #f38ba8; 
+}
+
+#custom-dnd:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ===== POWER ===== */
+#custom-power {
+    font-size: 14px;
+    color: #f38ba8;
+    padding: 4px 4px; 
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#custom-power:hover {
+    background: rgba(243, 139, 168, 0.12);
+}
+
+/* ===== TOOLTIPS ===== */
+tooltip {
+    background: rgba(15, 18, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: #cdd6f4;
+    padding: 6px 10px;
+}

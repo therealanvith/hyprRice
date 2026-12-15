@@ -1,0 +1,71 @@
+[global]
+    monitor = 0
+    follow = mouse
+    width = 320
+    height = 100
+    origin = top-right
+    offset = 10x46
+    scale = 0
+    notification_limit = 5
+
+    progress_bar = true
+    progress_bar_height = 4
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 150
+    progress_bar_max_width = 300
+    progress_bar_corner_radius = 4
+
+    indicate_hidden = yes
+    transparency = 15
+    separator_height = 1
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 10
+    frame_width = 1
+    frame_color = "#1e2030"
+    gap_size = 6
+    separator_color = frame
+    sort = yes
+    idle_threshold = 120
+
+    font = JetBrainsMono Nerd Font 11
+    line_height = 4
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = middle
+    ignore_newline = no
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = yes
+
+    enable_recursive_icon_lookup = true
+    icon_theme = Papirus-Dark
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 32
+
+    corner_radius = 12
+    timeout = 5
+    mouse_left_click = close_current
+    mouse_right_click = do_action
+
+[urgency_low]
+    background = "#0d1117"
+    foreground = "#cdd6f4"
+    frame_color = "#1e2030"
+    timeout = 4
+
+[urgency_normal]
+    background = "#0d1117"
+    foreground = "#cdd6f4"
+    frame_color = "#1e2030"
+    timeout = 5
+
+[urgency_critical]
+    background = "#0d1117"
+    foreground = "#f38ba8"
+    frame_color = "#f38ba8"
+    timeout = 0
