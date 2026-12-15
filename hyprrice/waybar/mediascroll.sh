@@ -7,7 +7,9 @@
 # The loop sends SIGRTMIN+$SIG to waybar when the cover or visibility changes,
 # so the cover and buttons only re-run then instead of polling.
 export LC_ALL=C.UTF-8   # count/slice characters, not bytes (system locale is not UTF-8)
-WIDTH=32          # longer titles scroll inside this many characters
+WIDTH_PX=220      # titles wider than this (in the bar font) scroll inside exactly this width
+WIDTH=32          # fallback without python-gobject: scroll window in characters
+HERE=$(dirname "$(readlink -f "$0")")
 TICK=0.5          # seconds between updates (scroll speed)
 SIG=8             # must match "signal" of image#cover, custom/prev, custom/next
 ICON_PLAY="󰐊"     # shown while paused (click = play)
@@ -112,18 +114,25 @@ while :; do
 
     [[ "$status" == "Playing" ]] && icon=$ICON_PAUSE || icon=$ICON_PLAY
 
-    if [[ "$full" != "$last" ]]; then last=$full pos=0; fi
-
-    if (( ${#full} <= WIDTH )); then
-        shown=$full cls="\"${status,,}\""                  # pill hugs the title
-    else
-        padded="$full    "
-        plen=${#padded}
-        shown="${padded:pos}${padded:0:pos}"
-        shown=${shown:0:WIDTH}
-        [[ "$status" == "Playing" ]] && pos=$(( (pos + 1) % plen ))   # only scroll while playing
-        cls="\"${status,,}\", \"scrolling\""             # CSS gives the pill a fixed width
+    if [[ "$full" != "$last" ]]; then
+        last=$full pos=0
+        # pixel-exact frames (same width every tick); fall back to a fixed
+        # character count if python-gobject is missing
+        mapfile -t frames < <(python3 -I "$HERE/mediaframes.py" "$full" "$WIDTH_PX" 2>/dev/null)
+        if (( ! ${#frames[@]} )); then
+            if (( ${#full} <= WIDTH )); then frames=("$full")
+            else
+                padded="$full    " frames=()
+                for (( i = 0; i < ${#padded}; i++ )); do
+                    rot="${padded:i}${padded:0:i}"; frames+=("${rot:0:WIDTH}")
+                done
+            fi
+        fi
     fi
+
+    shown=${frames[pos]}
+    (( ${#frames[@]} > 1 )) && [[ "$status" == "Playing" ]] && pos=$(( (pos + 1) % ${#frames[@]} ))   # only scroll while playing
+    cls="\"${status,,}\""
 
     printf '{"text": "%s %s", "class": [%s], "tooltip": "%s"}\n' \
         "$icon" "$(json_escape "$shown")" "$cls" "$(json_escape "$full ($player)")"

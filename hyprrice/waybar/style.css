@@ -128,18 +128,14 @@ window#waybar {
     padding: 0 8px;
 }
 
-/* the pill hugs short titles; while a long title scrolls it gets a fixed
-   width (.scrolling) so it doesn't wobble as the letters change */
+/* the pill hugs the title; long titles scroll in frames that mediaframes.py
+   makes exactly the same pixel width, so nothing wobbles or leaves a gap */
 #custom-media {
     padding: 0 6px;
     border-radius: 0;
     font-size: 12px;
     font-weight: 500;
     transition: none;
-}
-
-#custom-media.scrolling {
-    min-width: 230px;
 }
 
 #custom-next {
