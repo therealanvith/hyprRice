@@ -7,7 +7,7 @@
 # The loop sends SIGRTMIN+$SIG to waybar when the cover or visibility changes,
 # so the cover and buttons only re-run then instead of polling.
 export LC_ALL=C.UTF-8   # count/slice characters, not bytes (system locale is not UTF-8)
-WIDTH=32          # title is always exactly this many characters (monospace font = fixed width)
+WIDTH=32          # longer titles scroll inside this many characters
 TICK=0.5          # seconds between updates (scroll speed)
 SIG=8             # must match "signal" of image#cover, custom/prev, custom/next
 ICON_PLAY="󰐊"     # shown while paused (click = play)
@@ -103,9 +103,7 @@ while :; do
     if [[ "$full" != "$last" ]]; then last=$full pos=0; fi
 
     if (( ${#full} <= WIDTH )); then
-        # centre short titles inside the fixed width
-        left=$(( (WIDTH - ${#full}) / 2 )) right=$(( WIDTH - ${#full} - (WIDTH - ${#full}) / 2 ))
-        printf -v shown '%*s%s%*s' "$left" '' "$full" "$right" ''
+        shown=$full        # waybar's min-length keeps the pill width fixed
     else
         padded="$full    "
         plen=${#padded}

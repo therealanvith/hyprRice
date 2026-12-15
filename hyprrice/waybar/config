@@ -71,7 +71,9 @@
         "return-type": "json",
         "exec": "~/.config/hyprrice/waybar/mediascroll.sh",
         "on-click": "~/.config/hyprrice/waybar/mediascroll.sh toggle",
-        "escape": true
+        "escape": true,
+        "min-length": 36,
+        "align": 0
     },
     
 
