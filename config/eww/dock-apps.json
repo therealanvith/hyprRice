@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Calculator",
+    "desktop": "org.gnome.Calculator",
+    "icon": "~/.local/share/icons/dock/calculator-dark.png",
+    "cls": "org.gnome.calculator|gnome-calculator"
+  },
+  {
+    "name": "Dolphin",
+    "desktop": "org.kde.dolphin",
+    "icon": "/usr/share/icons/hicolor/scalable/apps/org.kde.dolphin.svg",
+    "cls": "org.kde.dolphin"
+  },
+  {
+    "name": "Brave",
+    "desktop": "brave-browser",
+    "icon": "/usr/share/icons/hicolor/256x256/apps/brave-desktop.png",
+    "cls": "brave-browser"
+  },
+  {
+    "name": "Chrome",
+    "desktop": "google-chrome",
+    "icon": "/usr/share/icons/hicolor/256x256/apps/google-chrome.png",
+    "cls": "google-chrome"
+  },
+  {
+    "name": "VS Code",
+    "desktop": "code",
+    "icon": "/usr/share/pixmaps/vscode.png",
+    "cls": "code|code-oss"
+  },
+  {
+    "name": "Kitty",
+    "desktop": "kitty",
+    "icon": "/usr/share/icons/hicolor/scalable/apps/org.gnome.Terminal.svg",
+    "cls": "kitty"
+  },
+  {
+    "name": "System Monitor",
+    "desktop": "org.gnome.SystemMonitor",
+    "icon": "/usr/share/icons/hicolor/scalable/apps/org.gnome.SystemMonitor.svg",
+    "cls": "org.gnome.systemmonitor|gnome-system-monitor"
+  },
+  {
+    "name": "Spotify",
+    "desktop": "brave-pjibgclleladliembfgfagdaldikeohf-Default",
+    "icon": "~/.local/share/icons/hicolor/256x256/apps/brave-pjibgclleladliembfgfagdaldikeohf-Default.png",
+    "cls": "brave-pjibgclleladliembfgfagdaldikeohf-default"
+  },
+  {
+    "name": "WhatsApp",
+    "desktop": "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default",
+    "icon": "~/.local/share/icons/dock/whatsapp-dark.png",
+    "cls": "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-default"
+  },
+  {
+    "name": "Instagram",
+    "desktop": "chrome-akpamiohjfcnimfljfndmaldlcfphjmp-Default",
+    "icon": "~/.local/share/icons/dock/instagram-dark.png",
+    "cls": "chrome-akpamiohjfcnimfljfndmaldlcfphjmp-default"
+  }
+]

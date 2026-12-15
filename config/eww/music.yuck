@@ -1,0 +1,47 @@
+;; Now-playing card under the clock (hidden when nothing is playing)
+
+(deflisten music :initial "{\"status\":\"Stopped\",\"title\":\"\",\"artist\":\"\",\"art\":\"\",\"tint\":\"140,207,240\"}"
+  "~/.config/eww/scripts/music.sh")
+
+;; playback position, only polled while playing
+(defpoll mpos :interval "1s" :run-while {music.status == "Playing"}
+  :initial "{\"pct\":0,\"pos\":\"0:00\",\"len\":\"0:00\"}"
+  "~/.config/eww/scripts/music-pos.sh")
+
+(defwidget eq []
+  (box :class {music.status == "Playing" ? "eq playing" : "eq"} :orientation "h" :space-evenly false
+       :valign "center" :halign "end" :hexpand true
+    (box :class "eqbar b1" :valign "end")
+    (box :class "eqbar b2" :valign "end")
+    (box :class "eqbar b3" :valign "end")
+    (box :class "eqbar b4" :valign "end")))
+
+(defwidget music []
+  (box :class "musiccard" :orientation "h" :space-evenly false :halign "center" :valign "start"
+       :visible {music.status != "Stopped" && music.title != ""}
+       :style "background-image: linear-gradient(120deg, rgba(${music.tint}, 0.28) 0%, rgba(${music.tint}, 0.07) 55%, rgba(${music.tint}, 0.0) 100%);"
+    (box :class "musicart" :valign "center" :visible {music.art != ""}
+         :style "background-image: url('${music.art}');")
+    (box :class "musicinfo" :orientation "v" :space-evenly false :valign "center"
+      (box :orientation "h" :space-evenly false
+        (label :class "musictitle" :xalign 0 :limit-width 24 :text {music.title})
+        (eq))
+      (label :class "musicartist" :xalign 0 :limit-width 34 :text {music.artist})
+      (progress :class "mprog" :value {mpos.pct} :orientation "h")
+      (centerbox :class "musicrow" :orientation "h"
+        (label :class "mtime" :xalign 0 :text {mpos.pos})
+        (box :class "musicctl" :orientation "h" :space-evenly false :halign "center"
+          (button :class "mbtn" :tooltip "Previous" :onclick "playerctl -p plasma-browser-integration,%any previous &" "󰒮")
+          (button :class "mbtn play" :tooltip "Play / Pause" :onclick "playerctl -p plasma-browser-integration,%any play-pause &"
+            {music.status == "Playing" ? "󰏤" : "󰐊"})
+          (button :class "mbtn" :tooltip "Next" :onclick "playerctl -p plasma-browser-integration,%any next &" "󰒭"))
+        (label :class "mtime" :xalign 1 :text {mpos.len})))))
+
+(defwindow music
+  :monitor 0
+  :geometry (geometry :x "0px" :y "318px" :width "100%" :height "140px" :anchor "top center")
+  :stacking "bottom"
+  :namespace "eww-music"
+  :exclusive false
+  :focusable false
+  (music))
