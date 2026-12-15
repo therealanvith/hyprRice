@@ -6,6 +6,17 @@
 
 local mod = "SUPER"
 
+-- Hyprland-only environment: the rice's app configs live in ~/.config/hyprrice
+-- so the Niri session (and its configs / fish shell) is left untouched.
+local home = os.getenv("HOME")
+local rice = home .. "/.config/hyprrice"
+hl.env("SHELL", "/bin/bash")
+hl.env("KITTY_CONFIG_DIRECTORY", rice .. "/kitty")
+hl.env("GTK_THEME", "hyprRice")
+hl.env("GTK2_RC_FILES", rice .. "/gtkrc-2.0")
+hl.env("XCURSOR_THEME", "breeze_cursors")
+hl.env("XCURSOR_SIZE", "24")
+
 -- apps
 
 hl.bind(mod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
@@ -13,7 +24,7 @@ hl.bind(mod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
 -- floating scratch terminal
 hl.bind(mod .. " + SHIFT + " .. "RETURN", hl.dsp.exec_cmd("kitty --class float-term"))
 
-hl.bind(mod .. " + " .. "D", hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind(mod .. " + " .. "D", hl.dsp.exec_cmd("rofi -config ~/.config/hyprrice/rofi/config.rasi -show drun"))
 
 hl.bind(mod .. " + " .. "Q", hl.dsp.window.close())
 
@@ -146,7 +157,7 @@ hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.local/bin/snipper.sh"))
 
 -- Keybind to launch wlogout menu (Super + Escape)
 
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("wlogout -b 2"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("wlogout -l ~/.config/hyprrice/wlogout/layout -C ~/.config/hyprrice/wlogout/style.css -b 2"))
 
 --wallpaper settigngs
 
@@ -204,9 +215,9 @@ hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 
 -- Autostart
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("waybar -c ~/.config/hyprrice/waybar/config -s ~/.config/hyprrice/waybar/style.css")
     hl.exec_cmd("nm-applet")
-    hl.exec_cmd("dunst")
+    hl.exec_cmd("dunst -config ~/.config/hyprrice/dunst/dunstrc")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("awww img ~/wallpapers/raw-1.png")

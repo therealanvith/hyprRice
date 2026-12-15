@@ -13,14 +13,29 @@ cd hyprRice
 
 Existing configs are moved to `~/.dotfiles-backup/<timestamp>/` before being replaced.
 
+## Living next to Niri
+
+This rice is installed **alongside** CachyOS's default Niri session and never touches it:
+
+- Niri keeps its own waybar / kitty / rofi / GTK configs and your login shell (**fish**).
+- Hyprland points its apps at `~/.config/hyprrice/` instead, via `hl.env(...)` and flags in `hyprland.lua`.
+- Inside Hyprland, kitty starts **bash** (`shell /bin/bash` in the rice's kitty.conf, plus `SHELL=/bin/bash`).
+- GTK apps in Hyprland use the `hyprRice` theme (Breeze-Dark + Ambxst colours) through `GTK_THEME`.
+
+Don't run `chsh`: fish stays the login shell for Niri.
+
 ## Layout
 
-| Repo path       | Installed to      |
-|-----------------|-------------------|
-| `config/*`      | `~/.config/*`     |
-| `home/.*`       | `~/`              |
-| `local/bin/*`   | `~/.local/bin/`   |
-| `wallpapers/*`  | `~/wallpapers/`   |
+| Repo path         | Installed to                         |
+|-------------------|--------------------------------------|
+| `config/hypr`     | `~/.config/hypr`                     |
+| `hyprrice/*`      | `~/.config/hyprrice/*` (kitty, waybar, rofi, dunst, wlogout, gtkrc-2.0) |
+| `themes/hyprRice` | `~/.local/share/themes/hyprRice`     |
+| `config/qt*ct`    | new colour scheme file only          |
+| `config/easyeffects` | only if you have no EasyEffects config |
+| `home/.bashrc`    | `~/.bashrc`                          |
+| `local/bin/*`     | `~/.local/bin/`                      |
+| `wallpapers/*`    | `~/wallpapers/`                      |
 
 ## Keybinds
 

@@ -43,7 +43,7 @@
     "custom/media": {
     "format": "{}",
     "return-type": "json",
-    "exec": "~/.config/waybar/mediascroll.sh",
+    "exec": "~/.config/hyprrice/waybar/mediascroll.sh",
     "on-click": "playerctl play-pause",
     "restart-interval": 1
     },
@@ -85,8 +85,8 @@
     "custom/dnd": {
         "format": "{}",
         "return-type": "json",
-        "exec": "~/.config/waybar/dnd.sh status",
-        "on-click": "~/.config/waybar/dnd.sh toggle",
+        "exec": "~/.config/hyprrice/waybar/dnd.sh status",
+        "on-click": "~/.config/hyprrice/waybar/dnd.sh toggle",
         "interval": 2,
         "tooltip": false
     },

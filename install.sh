@@ -86,13 +86,25 @@ backup_and_link() {   # $1 = source in repo, $2 = destination
   cp -r "$src" "$dst"
 }
 
-c "Deploying configs (existing ones backed up to $BACKUP_DIR)"
-for d in "$REPO_DIR"/config/*; do
-  backup_and_link "$d" "$HOME/.config/$(basename "$d")"
+# Everything below is Hyprland-only. Niri (and its waybar/kitty/GTK/fish setup)
+# is never touched: shared apps get their configs from ~/.config/hyprrice and
+# Hyprland points them there (see the hl.env lines in hyprland.lua).
+c "Deploying configs (anything replaced is backed up to $BACKUP_DIR)"
+backup_and_link "$REPO_DIR/config/hypr" "$HOME/.config/hypr"
+backup_and_link "$REPO_DIR/hyprrice" "$HOME/.config/hyprrice"
+backup_and_link "$REPO_DIR/themes/hyprRice" "$HOME/.local/share/themes/hyprRice"
+# Qt colour scheme: a new file only, picked in qt5ct/qt6ct if you want it
+for q in qt5ct qt6ct; do
+  mkdir -p "$HOME/.config/$q/colors"
+  cp -n "$REPO_DIR/config/$q/colors/"* "$HOME/.config/$q/colors/" 2>/dev/null || true
 done
-for f in "$REPO_DIR"/home/.[!.]*; do
-  backup_and_link "$f" "$HOME/$(basename "$f")"
-done
+# EasyEffects preset: only if you don't have one yet
+if [[ ! -e "$HOME/.config/easyeffects" ]]; then
+  mkdir -p "$HOME/.config/easyeffects"
+  cp -r "$REPO_DIR/config/easyeffects/"* "$HOME/.config/easyeffects/"
+fi
+# bash is only used inside Hyprland (Niri keeps fish as your login shell)
+backup_and_link "$REPO_DIR/home/.bashrc" "$HOME/.bashrc"
 mkdir -p "$HOME/.local/bin"
 for f in "$REPO_DIR"/local/bin/*; do
   backup_and_link "$f" "$HOME/.local/bin/$(basename "$f")"
@@ -100,16 +112,16 @@ done
 mkdir -p "$HOME/wallpapers" "$HOME/Pictures/Screenshots"
 cp -n "$REPO_DIR"/wallpapers/* "$HOME/wallpapers/" 2>/dev/null || true
 
-chmod +x "$HOME/.local/bin/"*.sh "$HOME/.config/waybar/"*.sh
+chmod +x "$HOME/.local/bin/"*.sh "$HOME/.config/hyprrice/waybar/"*.sh
 
 # waybar's network module is pinned to an interface; fix it for this machine
 WIFI_IF=$(basename "$(dirname "$(ls -d /sys/class/net/*/wireless 2>/dev/null | head -1)")" 2>/dev/null || true)
 if [[ -n "$WIFI_IF" && "$WIFI_IF" != "." && "$WIFI_IF" != "wlan0" ]]; then
   c "Setting waybar wifi interface to $WIFI_IF"
-  sed -i "s/\"interface\": \"wlan0\"/\"interface\": \"$WIFI_IF\"/" "$HOME/.config/waybar/config"
+  sed -i "s/\"interface\": \"wlan0\"/\"interface\": \"$WIFI_IF\"/" "$HOME/.config/hyprrice/waybar/config"
 fi
 
 fc-cache -f >/dev/null 2>&1 || true
 
-c "Done! Log out and pick 'Hyprland' in your display manager (SDDM on CachyOS)."
+c "Done! Niri is unchanged. To use the rice, log out and pick 'Hyprland' at the login screen."
 if [[ -d "$BACKUP_DIR" ]]; then c "Old configs saved in $BACKUP_DIR"; fi
