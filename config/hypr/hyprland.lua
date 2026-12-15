@@ -10,6 +10,9 @@ local mod = "SUPER"
 
 hl.bind(mod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
 
+-- floating scratch terminal
+hl.bind(mod .. " + SHIFT + " .. "RETURN", hl.dsp.exec_cmd("kitty --class float-term"))
+
 hl.bind(mod .. " + " .. "D", hl.dsp.exec_cmd("rofi -show drun"))
 
 hl.bind(mod .. " + " .. "Q", hl.dsp.window.close())
