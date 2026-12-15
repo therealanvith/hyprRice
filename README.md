@@ -15,7 +15,7 @@ Existing configs are moved to `~/.dotfiles-backup/<timestamp>/` before being rep
 
 ## Album art for Brave
 
-`install.sh` installs `plasma-browser-integration`; also add the **Plasma Integration** extension in Brave
+`install.sh` installs `plasma-browser-integration` (its "Plasma" login-screen entry is hidden via pacman `NoExtract`); also add the **Plasma Integration** extension in Brave
 (https://chromewebstore.google.com/detail/cimiefiiaegbelhefglklhhakcgmhkai). Without it the music block
 still works, just with a placeholder icon instead of the cover.
 

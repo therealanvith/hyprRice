@@ -62,6 +62,13 @@ pick_aur_helper() {
 }
 
 if (( INSTALL_PKGS )); then
+  # plasma-browser-integration pulls in KDE Plasma; keep its "Plasma" entry off
+  # the login screen (pacman never extracts the file, so updates won't bring it back)
+  if ! grep -q '^NoExtract *= *usr/share/wayland-sessions/plasma.desktop' /etc/pacman.conf; then
+    c "Hiding the Plasma session from the login screen"
+    sudo sed -i '/^\[options\]/a NoExtract = usr/share/wayland-sessions/plasma.desktop' /etc/pacman.conf
+  fi
+
   c "Updating system"
   sudo pacman -Syu --noconfirm
   HELPER=$(pick_aur_helper)
@@ -75,6 +82,8 @@ if (( INSTALL_PKGS )); then
     done
     if (( ${#FAILED[@]} )); then w "Could not install: ${FAILED[*]}"; fi
   fi
+
+  sudo rm -f /usr/share/wayland-sessions/plasma.desktop   # in case it was installed earlier
 
   c "Enabling services"
   sudo systemctl enable --now NetworkManager.service || true
