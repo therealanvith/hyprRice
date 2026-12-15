@@ -14,9 +14,7 @@
     ],
 
     "modules-center": [
-        "custom/prev",
-        "custom/media",
-        "custom/next"
+        "group/music"
     ],
 
     "modules-right": [
@@ -40,14 +38,30 @@
         "sort-by-number": true
     },
 	
+    "group/music": {
+        "orientation": "horizontal",
+        "modules": ["image#cover", "custom/prev", "custom/media", "custom/next"]
+    },
+
+    "image#cover": {
+        "exec": "~/.config/hyprrice/waybar/mediascroll.sh cover",
+        "size": 22,
+        "signal": 8,
+        "tooltip": false
+    },
+
     "custom/prev": {
-        "format": "󰒮",
+        "exec": "~/.config/hyprrice/waybar/mediascroll.sh button 󰒮",
+        "interval": "once",
+        "signal": 8,
         "on-click": "~/.config/hyprrice/waybar/mediascroll.sh previous",
         "tooltip": false
     },
 
     "custom/next": {
-        "format": "󰒭",
+        "exec": "~/.config/hyprrice/waybar/mediascroll.sh button 󰒭",
+        "interval": "once",
+        "signal": 8,
         "on-click": "~/.config/hyprrice/waybar/mediascroll.sh next",
         "tooltip": false
     },

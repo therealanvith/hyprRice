@@ -92,23 +92,61 @@ window#waybar {
 }
 
 /* ===== MPRIS ===== */
-#custom-media {
-    background: rgba(20, 20, 30, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    padding: 4px 16px;
+/* The centre section has no box of its own: each music piece carries the
+   background, so the whole block vanishes when nothing is playing. */
+.modules-center {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+#custom-prev,
+#custom-media,
+#custom-next {
+    background: rgba(15, 18, 30, 0.75);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     color: #cdd6f4;
+}
+
+/* the cover's box is transparent and the picture carries the background,
+   so with no cover nothing at all is drawn */
+#image.cover {
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+#image.cover image {
+    background: rgba(15, 18, 30, 0.75);
+    padding: 0 6px 0 10px;
+    border-radius: 12px 0 0 12px;
+}
+
+#custom-prev,
+#custom-next {
+    padding: 0 8px;
+}
+
+#custom-media {
+    padding: 0 6px;
+    border-radius: 0;
     font-size: 12px;
     font-weight: 500;
 }
 
-#custom-media.stopped {
-    all: unset;
+#custom-next {
+    border-radius: 0 12px 12px 0;
 }
 
-
+#custom-prev:hover,
+#custom-next:hover,
 #custom-media:hover {
-    background: rgba(30, 215, 96, 0.2);
+    color: #89b4fa;
+}
+
+#custom-media.stopped {
+    all: unset;
 }
 
 /* ===== TEMPERATURE ===== */
@@ -203,13 +241,3 @@ tooltip {
     padding: 6px 10px;
 }
 
-#custom-prev,
-#custom-next {
-    padding: 0 8px;
-    color: #cdd6f4;
-}
-
-#custom-prev:hover,
-#custom-next:hover {
-    color: #89b4fa;
-}
