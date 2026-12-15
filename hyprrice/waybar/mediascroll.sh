@@ -17,10 +17,22 @@ RUN="${XDG_RUNTIME_DIR:-/tmp}/waybar-media"
 mkdir -p "$RUN"
 
 case "${1:-}" in
-    toggle|next|previous)
-        cmd=${1/toggle/play-pause}
+    toggle)
         p=$(cat "$RUN/player" 2>/dev/null)
-        if [[ -n "$p" ]]; then playerctl -p "$p" "$cmd"; else playerctl "$cmd"; fi
+        if [[ -n "$p" ]]; then playerctl -p "$p" play-pause; else playerctl play-pause; fi
+        exit ;;
+    next|previous)
+        # The shown player may not support skipping (plasma-browser-integration
+        # reports CanGoNext=false), so use the first active player that does:
+        # the shown one first, then the others (e.g. the browser itself).
+        prop=CanGoNext; [[ $1 == previous ]] && prop=CanGoPrevious
+        shown=$(cat "$RUN/player" 2>/dev/null)
+        for p in $shown $(playerctl -l 2>/dev/null); do
+            [[ $(playerctl -p "$p" status 2>/dev/null) == @(Playing|Paused) ]] || continue
+            can=$(gdbus call --session --dest "org.mpris.MediaPlayer2.$p" --object-path /org/mpris/MediaPlayer2 \
+                --method org.freedesktop.DBus.Properties.Get org.mpris.MediaPlayer2.Player "$prop" 2>/dev/null)
+            [[ $can == *true* ]] && { playerctl -p "$p" "$1"; exit; }
+        done
         exit ;;
     cover)
         [[ -s "$RUN/player" ]] || exit 0          # nothing playing: hide
