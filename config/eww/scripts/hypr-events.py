@@ -129,6 +129,34 @@ def heal():
     threading.Thread(target=run, daemon=True).start()
 
 
+LAUNCH_WINDOW = 5.0   # s after a launch in which an "urgent" window gets focused
+last_launch = 0.0
+def launches(lines):
+    """Already-running apps re-launched from rofi (no activation token) only
+    flag themselves urgent (red workspace). Right after a launch from rofi or
+    the dock, jump to that window instead; urgent at other times (chat
+    notifications) is left alone. gtk-launch'd apps are handled by Hyprland's
+    misc.focus_on_activate already."""
+    global last_launch
+    for l in lines:
+        if l.startswith(b"closelayer>>rofi"):
+            last_launch = time.monotonic()
+        elif l.startswith(b"urgent>>"):
+            try:
+                dock = time.time() - os.path.getmtime(os.path.join(RUN, "app-launch"))
+            except OSError:
+                dock = 1e9
+            if min(time.monotonic() - last_launch, dock) < LAUNCH_WINDOW:
+                last_launch = 0.0
+                addr = l.split(b">>", 1)[1].decode().strip()
+                subprocess.Popen(["hyprctl", "eval", f'hl.dispatch(hl.dsp.focus({{ window = "address:0x{addr}" }}))'],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    os.unlink(os.path.join(RUN, "app-launch"))
+                except OSError:
+                    pass
+
+
 def main():
     while True:
         try:
@@ -144,6 +172,7 @@ def main():
                 if any(e in data for e in HEAL_EVENTS):
                     heal()
                 *lines, buf = buf.split(b"\n")
+                launches(lines)
                 if any(l.startswith(TRIGGERS) for l in lines):
                     # events come in bursts (e.g. workspace + focus + window): settle, then one update
                     while select.select([ev], [], [], 0.04)[0]:
@@ -151,7 +180,8 @@ def main():
                         if not more:
                             break
                         buf += more
-                    buf = buf.rsplit(b"\n", 1)[-1] if b"\n" in buf else buf
+                    *lines, buf = buf.split(b"\n")
+                    launches(lines)
                     update()
         except (OSError, TypeError):
             pass

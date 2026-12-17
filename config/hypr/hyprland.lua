@@ -240,6 +240,11 @@ hl.config({
     },
 })
 
+-- an app that asks to be shown (single-instance apps re-launched, links opening
+-- the browser...) gets focused and its workspace switched to, instead of
+-- just marking the workspace urgent (red) in waybar
+hl.config({ misc = { focus_on_activate = true } })
+
 -- look
 
 hl.config({
