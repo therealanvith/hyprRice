@@ -4,22 +4,41 @@
 # next scheduled change.
 #   nightlight.sh status  -> JSON for waybar
 #   nightlight.sh toggle  -> warm <-> normal now
-TEMP=4000
-cur=""
-if pgrep -x hyprsunset >/dev/null; then
-    out=$(hyprctl hyprsunset temperature 2>/dev/null)
-    [[ "$out" =~ ^[0-9]+$ ]] && cur=$out      # anything else is an error message, not a temperature
-fi
+#   nightlight.sh on|off
+# "Off" is temperature 6500 (neutral), never `identity`: after identity,
+# hyprsunset keeps reporting the old warm temperature, so the state can't be read.
+WARM=$(cat ~/.config/hypr/nightlight-temp 2>/dev/null || echo 4000)   # set by the Display panel's warmth slider
+NEUTRAL=6500
+ipc() { timeout 2 hyprctl hyprsunset "$@" 2>/dev/null; }
+
+ensure_running() {
+    pgrep -x hyprsunset >/dev/null && return
+    (setsid hyprsunset >/dev/null 2>&1 &)
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        [[ "$(ipc temperature)" =~ ^[0-9]+$ ]] && return
+        sleep 0.2
+    done
+}
+
+current() {   # prints the temperature, or nothing if hyprsunset isn't answering
+    pgrep -x hyprsunset >/dev/null || return
+    local t; t=$(ipc temperature)
+    [[ "$t" =~ ^[0-9]+$ ]] && echo "$t"
+}
+
+set_temp() { ensure_running; ipc temperature "$1" >/dev/null; pkill -RTMIN+9 -x waybar; }
+
 case "${1:-status}" in
+    on)  set_temp "$WARM" ;;
+    off) set_temp "$NEUTRAL" ;;
     toggle)
-        pgrep -x hyprsunset >/dev/null || { hyprsunset >/dev/null 2>&1 & disown; sleep 0.5; }
-        if [[ -n "$cur" && "$cur" -lt 6000 ]]; then hyprctl hyprsunset identity >/dev/null
-        else hyprctl hyprsunset temperature "$TEMP" >/dev/null; fi
-        pkill -RTMIN+9 -x waybar ;;
+        t=$(current)
+        if [[ -n "$t" && "$t" -lt 6000 ]]; then set_temp "$NEUTRAL"; else set_temp "$WARM"; fi ;;
     *)
-        if [[ -n "$cur" && "$cur" -lt 6000 ]]; then
-            echo '{"text": "󰖔", "class": "on", "tooltip": "Night light on (click to turn off)"}'
+        t=$(current)
+        if [[ -n "$t" && "$t" -lt 6000 ]]; then
+            printf '{"text": "󰖔", "class": "on", "tooltip": "Night light on (%sK) · click to turn off"}\n' "$t"
         else
-            echo '{"text": "󰖨", "class": "off", "tooltip": "Night light off (click to turn on)"}'
+            echo '{"text": "󰖨", "class": "off", "tooltip": "Night light off · click to turn on"}'
         fi ;;
 esac

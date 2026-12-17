@@ -1,0 +1,53 @@
+;; Text prompt in the panel style: Wi-Fi passwords, weather area search.
+;; Driven by scripts/prompt.py (it fills `prompt`, opens the window and waits for the answer).
+
+(defvar prompt '{"title":"","sub":"","hint":"","password":false,"choices":[],"busy":"","error":""}')
+
+(defwidget promptcard []
+  (box :class "dolbycard promptcard" :orientation "v" :space-evenly false :valign "start"
+    (box :class "dhead" :space-evenly false
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "dtitle" :truncate false :halign "start" :text {prompt.title})
+        (label :class "dsub" :halign "start" :wrap true :xalign 0 :text {prompt.sub})))
+    (box :class "pinput-wrap" :space-evenly false
+      (label :class "pinput-icon" :text {prompt.password ? "󰌾" : "󰍉"})
+      (input :class "pinput" :hexpand true :password {prompt.password}
+             ;; the text reaches the script through a quoted heredoc, so quotes, $(…) etc.
+             ;; in a password are never seen by the shell. The line breaks must be real
+             ;; ones: yuck reads "\n" as a plain "n".
+             :onaccept "~/.config/eww/scripts/prompt.py --answer <<'EWW_PROMPT_END_4c1d'
+{}
+EWW_PROMPT_END_4c1d"))
+    (label :class "perror" :halign "start" :visible {prompt.error != ""} :text {prompt.error})
+    (label :class "pempty" :visible {prompt.busy != ""} :text {prompt.busy})
+    (box :class "douts" :orientation "v" :space-evenly false :visible {prompt.busy == "" && arraylength(prompt.choices) > 0}
+      (for c in {prompt.choices}
+        (button :class "dout" :onclick "~/.config/eww/scripts/prompt.py --pick ${c.i}"
+          (box :space-evenly false
+            (label :class "dout-icon" :text "󰍎")
+            (box :orientation "v" :space-evenly false :hexpand true
+              (label :class "dout-name" :halign "start" :limit-width 34 :text {c.name})
+              (label :class "dout-sub" :halign "start" :limit-width 44 :text {c.sub}))))))
+    (box :class "dfoot" :space-evenly false
+      (label :class "phint" :hexpand true :halign "start" :text {prompt.hint})
+      (button :class "dlink" :onclick "~/.config/eww/scripts/prompt.py --cancel" "Cancel"))))
+
+(defwindow prompt
+  :monitor 0
+  ;; fixed height (eww sizes a window once, when it opens): the card grows down into it
+  :geometry (geometry :x "0px" :y "150px" :width "440px" :height "520px" :anchor "top center")
+  :stacking "overlay"
+  :namespace "eww-prompt"
+  :exclusive false
+  :focusable true
+  (promptcard))
+
+;; dim click-to-cancel layer behind the prompt
+(defwindow prompt-backdrop
+  :monitor 0
+  :geometry (geometry :x "0px" :y "0px" :width "100%" :height "100%" :anchor "center")
+  :stacking "overlay"
+  :namespace "eww-prompt-backdrop"
+  :exclusive false
+  :focusable false
+  (eventbox :class "pbackdrop" :onclick "~/.config/eww/scripts/prompt.py --cancel" (box)))

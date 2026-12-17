@@ -1,0 +1,143 @@
+;; Wi-Fi and Bluetooth popup panels (right-click their waybar icons) + the shared
+;; click-outside backdrop. Opened/closed by scripts/panel.sh; styles reuse the Dolby panel's.
+
+(defvar net_open false)
+(defpoll net :interval "3s" :run-while net_open
+  :initial '{"on":false,"ssid":"","ip":"","networks":[],"busy":false,"wired":[],"portal":false,"limited":false}'
+  "~/.config/eww/scripts/net.py status")
+
+(defvar bt_open false)
+(defpoll bt :interval "2s" :run-while bt_open
+  :initial '{"on":false,"scanning":false,"paired":[],"available":[],"count":0}'
+  "~/.config/eww/scripts/bt.py status")
+
+(defwidget phead [title sub on toggle]
+  (box :class "dhead" :space-evenly false
+    (box :orientation "v" :space-evenly false :hexpand true
+      (label :class "dtitle" :truncate false :halign "start" :text title)
+      (label :class "dsub" :halign "start" :limit-width 34 :text sub))
+    (button :class "dpower ${on ? 'on' : ''}" :onclick toggle
+      (box :space-evenly false
+        (label :class "dpower-icon" :text "󰐥")
+        (label :class "dpower-text" :text {on ? "On" : "Off"})))))
+
+;; ---------- Wi-Fi ----------
+(defwidget netpanel []
+  (box :class "dolbycard ${net.on ? '' : 'off'}" :orientation "v" :space-evenly false :valign "start"
+    (phead :title "Network"
+           :sub {net.portal ? "${net.ssid} · sign-in required" : !net.on ? "Wi-Fi off" : net.ssid != "" ? "${net.ssid} · ${net.ip}" : "Wi-Fi not connected"}
+           :on {net.on}
+           :toggle "~/.config/eww/scripts/panel-ctl.sh net toggle")
+    ;; captive portal (hotel / college / Sophos login pages)
+    (box :class "pbanner" :space-evenly false :visible {net.portal}
+      (label :class "pbanner-icon" :text "󰌾")
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "pbanner-title" :halign "start" :text "Sign-in required")
+        (label :class "pbanner-text" :halign "start" :text "This network wants you to log in"))
+      (button :class "pbanner-btn"
+              :onclick "~/.config/eww/scripts/panel.sh close; ~/.config/eww/scripts/net.py signin" "Sign in"))
+    (box :class "pbanner warn" :space-evenly false :visible {net.limited && !net.portal}
+      (label :class "pbanner-icon" :text "󰀦")
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "pbanner-title" :halign "start" :text "No internet")
+        (label :class "pbanner-text" :halign "start" :text "Connected, but nothing gets through"))
+      (button :class "pbanner-btn"
+              :onclick "~/.config/eww/scripts/panel.sh close; ~/.config/eww/scripts/net.py signin" "Open login"))
+    ;; wired / LAN (only shown when an Ethernet port or USB adapter exists)
+    (label :class "dsection" :truncate false :halign "start" :visible {arraylength(net.wired) > 0} :text "Ethernet")
+    (box :class "douts" :orientation "v" :space-evenly false :visible {arraylength(net.wired) > 0}
+      (for w in {net.wired}
+        (button :class "dout ${w.active ? 'on' : ''}"
+                :onclick "~/.config/eww/scripts/panel-ctl.sh net wired ${w.dev}"
+          (box :space-evenly false
+            (label :class "dout-icon" :text {w.plugged ? "󰈀" : "󰈂"})
+            (box :orientation "v" :space-evenly false :hexpand true
+              (label :class "dout-name" :halign "start" :limit-width 28 :text {w.name})
+              (label :class "dout-sub" :halign "start" :text {w.sub}))
+            (label :class "dout-check" :text {w.active ? "󰄬" : ""})))))
+    (box :class "psecrow" :space-evenly false
+      (label :class "dsection" :truncate false :halign "start" :hexpand true :text "Wi-Fi networks")
+      (button :class "prefresh" :visible {net.on}
+              :onclick "~/.config/eww/scripts/panel-ctl.sh net rescan" "󰑐 Scan"))
+    (box :class "douts" :orientation "v" :space-evenly false
+      (label :class "pempty" :visible {!net.on} :text "Wi-Fi is turned off")
+      (label :class "pempty" :visible {net.on && arraylength(net.networks) == 0} :text "Looking for networks…")
+      (for n in {net.networks}
+        (button :class "dout ${n.active ? 'on' : ''}"
+                :onclick "~/.config/eww/scripts/panel-ctl.sh net connect ${n.id}"
+          (box :space-evenly false
+            (label :class "dout-icon" :text {n.icon})
+            (box :orientation "v" :space-evenly false :hexpand true
+              (label :class "dout-name" :halign "start" :limit-width 28 :text {n.ssid})
+              (label :class "dout-sub" :halign "start" :text {n.sub}))
+            (label :class "plock" :text {n.lock})
+            (label :class "dout-check" :text {n.active ? "󰄬" : ""})))))
+    (box :class "dfoot" :space-evenly true
+      (button :class "dlink" :onclick "~/.config/eww/scripts/panel.sh close; nm-connection-editor &" "Network settings")
+      (button :class "dlink" :onclick "~/.config/eww/scripts/panel.sh close; kitty --class float-term -e nmtui &" "nmtui"))))
+
+(defwindow net
+  :monitor 0
+  :geometry (geometry :x "250px" :y "6px" :width "380px" :height "600px" :anchor "top right")
+  :stacking "overlay"
+  :namespace "eww-net"
+  :exclusive false
+  :focusable false
+  (netpanel))
+
+;; ---------- Bluetooth ----------
+(defwidget btdev [d]
+  (button :class "dout ${d.connected ? 'on' : ''}"
+          :onclick "~/.config/eww/scripts/panel-ctl.sh bt click ${d.mac}"
+          :onrightclick "~/.config/eww/scripts/panel-ctl.sh bt forget ${d.mac}"
+          :tooltip "Right-click to forget"
+    (box :space-evenly false
+      (label :class "dout-icon" :text {d.icon})
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "dout-name" :halign "start" :limit-width 28 :text {d.name})
+        (label :class "dout-sub" :halign "start" :text {d.sub}))
+      (label :class "dout-check" :text {d.connected ? "󰄬" : ""}))))
+
+(defwidget btpanel []
+  (box :class "dolbycard ${bt.on ? '' : 'off'}" :orientation "v" :space-evenly false :valign "start"
+    (phead :title "Bluetooth"
+           :sub {!bt.on ? "Off" : bt.count > 0 ? "${bt.count} connected" : "On · nothing connected"}
+           :on {bt.on}
+           :toggle "~/.config/eww/scripts/panel-ctl.sh bt toggle")
+    (label :class "dsection" :truncate false :halign "start" :text "My devices")
+    (box :class "douts" :orientation "v" :space-evenly false
+      (label :class "pempty" :visible {!bt.on} :text "Bluetooth is turned off")
+      (label :class "pempty" :visible {bt.on && arraylength(bt.paired) == 0} :text "No paired devices yet")
+      (for d in {bt.paired} (btdev :d d)))
+    (box :class "psecrow" :space-evenly false :visible {bt.on}
+      (label :class "dsection" :truncate false :halign "start" :hexpand true :text "Other devices")
+      (button :class "prefresh" :onclick "~/.config/eww/scripts/panel-ctl.sh bt scan"
+        {bt.scanning ? "󰑐 Searching…" : "󰑐 Scan"}))
+    (box :class "douts" :orientation "v" :space-evenly false :visible {bt.on}
+      (label :class "pempty" :visible {arraylength(bt.available) == 0}
+             :text {bt.scanning ? "Searching for devices…" : "Press Scan to find new devices"})
+      (for d in {bt.available} (btdev :d d)))
+    (box :class "dfoot" :space-evenly true
+      (button :class "dlink" :onclick "~/.config/eww/scripts/panel.sh close; blueman-manager &" "Bluetooth settings"))))
+
+(defwindow bt
+  :monitor 0
+  :geometry (geometry :x "130px" :y "6px" :width "380px" :height "600px" :anchor "top right")
+  :stacking "overlay"
+  :namespace "eww-bt"
+  :exclusive false
+  :focusable false
+  (btpanel))
+
+;; ---------- shared backdrop: click anywhere outside the open panel to close it ----------
+(defwindow panel-backdrop
+  :monitor 0
+  :geometry (geometry :x "0px" :y "0px" :width "100%" :height "100%" :anchor "center")
+  :stacking "overlay"
+  :namespace "eww-panel-backdrop"
+  :exclusive false
+  :focusable false
+  (eventbox :class "dbackdrop"
+            :onclick "~/.config/eww/scripts/panel.sh close"
+            :onrightclick "~/.config/eww/scripts/panel.sh close"
+    (box)))

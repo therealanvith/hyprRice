@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# playerctl on whichever player media-pick chose (falls back to playerctl's own choice)
+p=$(cat "${XDG_RUNTIME_DIR:-/tmp}/media-active" 2>/dev/null)
+if [ -n "$p" ]; then exec playerctl -p "$p" "$@"; else exec playerctl "$@"; fi

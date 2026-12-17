@@ -46,6 +46,8 @@ PKGS=(
   mpv nautilus
   # desktop widgets (Mond clock, dock, now playing, stats) + wallpaper colours
   eww matugen jq imagemagick
+  # weather location for the greeting (Wi-Fi / phone GPS / IP via GeoClue)
+  geoclue
 )
 
 pick_aur_helper() {
@@ -86,6 +88,9 @@ if (( INSTALL_PKGS )); then
   fi
 
   sudo rm -f /usr/share/wayland-sessions/plasma.desktop   # in case it was installed earlier
+
+  # let the desktop weather (~/.config/eww/scripts/weather.py) ask GeoClue for the location
+  sudo install -Dm644 "$REPO_DIR/system/geoclue/90-hyprrice.conf" /etc/geoclue/conf.d/90-hyprrice.conf
 
   c "Enabling services"
   sudo systemctl enable --now NetworkManager.service || true
@@ -136,15 +141,18 @@ done
 # desktop widgets (eww) + wallpaper theming (matugen)
 backup_and_link "$REPO_DIR/config/eww" "$HOME/.config/eww"
 backup_and_link "$REPO_DIR/config/matugen" "$HOME/.config/matugen"
+# mpv: Auto HDR script (follows the Display panel's HDR setting)
+mkdir -p "$HOME/.config/mpv/scripts"
+cp "$REPO_DIR/config/mpv/scripts/autohdr.lua" "$HOME/.config/mpv/scripts/"
 sed -i "s|\"~/|\"$HOME/|g" "$HOME/.config/eww/dock-apps.json"   # eww can't expand ~ in icon paths
-chmod +x "$HOME/.config/eww/launch.sh" "$HOME/.config/eww/scripts/"*.sh
-mkdir -p "$HOME/.local/share/icons/dock" "$HOME/.local/share/fonts"
-cp "$REPO_DIR"/local/share/icons/dock/*.png "$HOME/.local/share/icons/dock/"
+chmod +x "$HOME/.config/eww/launch.sh" "$HOME/.config/eww/scripts/"*.sh "$HOME/.config/eww/scripts/"*.py
+mkdir -p "$HOME/.local/share/icons/dock/dark" "$HOME/.local/share/fonts"
+cp "$REPO_DIR"/local/share/icons/dock/dark/* "$HOME/.local/share/icons/dock/dark/"
 cp -n "$REPO_DIR"/local/share/fonts/*.ttf "$HOME/.local/share/fonts/" 2>/dev/null || true
 mkdir -p "$HOME/wallpapers" "$HOME/Pictures/Screenshots"
 cp -n "$REPO_DIR"/wallpapers/* "$HOME/wallpapers/" 2>/dev/null || true
 
-chmod +x "$HOME/.local/bin/"*.sh "$HOME/.config/hyprrice/waybar/"*.sh
+chmod +x "$HOME/.local/bin/"* "$HOME/.config/hyprrice/waybar/"*.sh "$HOME/.config/hyprrice/waybar/"*.py
 
 # waybar's network module is pinned to an interface; fix it for this machine
 WIFI_IF=$(basename "$(dirname "$(ls -d /sys/class/net/*/wireless 2>/dev/null | head -1)")" 2>/dev/null || true)
@@ -161,6 +169,7 @@ if command -v matugen &>/dev/null; then
   "$HOME/.config/eww/scripts/theme.sh" || w "matugen failed; the shipped default colours are used"
 fi
 
+c "Optional boot / login look (GRUB, SDDM, Plymouth): see system/README.md"
 c "Done! Niri is unchanged. To use the rice, log out and pick 'Hyprland' at the login screen."
 if [[ -d "$BACKUP_DIR" ]]; then c "Old configs saved in $BACKUP_DIR"; fi
 if ! fc-list | grep -qi anurati; then

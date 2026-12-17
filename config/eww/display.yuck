@@ -1,0 +1,103 @@
+;; Display panel (right-click the night-light icon in waybar)
+;; backend: scripts/display.py — HDR / colour mode / brightness / night light
+
+(defvar display_open false)
+(defvar display_adv false)     ; "Advanced options" expanded
+(defpoll display :interval "2s" :run-while display_open
+  :initial '{"mode":"srgb","auto":true,"compare":false,"intensity":20,"vivid":60,"shadows":50,"gamma":"2.4","hdr_now":false,"brightness":50,"bright_label":"50%","night":false,"kelvin":4000,"warmth":57,"info":""}'
+  "~/.config/eww/scripts/display.py status")
+
+(defwidget dcm [id name icon sub]
+  (button :class "dtile ${display.mode == id ? 'on' : ''}"
+          :tooltip sub
+          :onclick "~/.config/eww/scripts/panel-ctl.sh display mode ${id}"
+    (box :orientation "v" :space-evenly false
+      (label :class "dtile-icon" :text icon)
+      (label :class "dtile-name" :text name))))
+
+(defwidget displaypanel []
+  (box :class "dolbycard" :orientation "v" :space-evenly false :valign "start"
+    (box :class "dhead" :space-evenly false
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "dtitle" :truncate false :halign "start" :text "Display")
+        (label :class "dsub" :truncate false :halign "start"
+               :text {display.info}))
+    )
+
+    (label :class "dsection" :truncate false :halign "start"
+           :text "Brightness")
+    (box :class "dvol" :space-evenly false
+      (label :class "dvol-icon" :text {display.brightness > 66 ? "󰃠" : display.brightness > 33 ? "󰃟" : "󰃞"})
+      (scale :class "dslider" :hexpand true :min 1 :max 101 :value {display.brightness}
+             :onchange "~/.config/eww/scripts/display.py brightness {}")
+      (label :class "dvol-num bright-num" :text {display.bright_label}))
+
+    (label :class "dsection" :truncate false :halign "start" :text "Colour")
+    (box :class "dtiles" :space-evenly true
+      (dcm :id "srgb" :name "sRGB"  :icon "󰏘" :sub "Accurate colours for the web and photos")
+      (dcm :id "edid" :name "Vivid" :icon "󰸌" :sub "The panel's full colour range: richer, less accurate")
+      (dcm :id "hdr"  :name "HDR"   :icon "󰵽" :sub "HDR10: Auto HDR or always-on, settings below"))
+
+    (box :class "psecrow" :space-evenly false
+      (label :class "dsection" :truncate false :halign "start" :hexpand true :text "Night light")
+      (button :class "prefresh ${display.night ? 'on' : ''}"
+              :onclick "~/.config/eww/scripts/panel-ctl.sh display night"
+        {display.night ? "󰖔 On" : "󰖨 Off"}))
+    (box :class "dvol" :space-evenly false
+      (label :class "dvol-icon" :text "󰌵")
+      (scale :class "dslider" :hexpand true :min 0 :max 101 :value {display.warmth}
+             :onchange "~/.config/eww/scripts/display.py warmth {}")
+      (label :class "dvol-num" :text "${display.kelvin}K"))
+
+    ;; ---------- HDR settings (only with the HDR tile picked) ----------
+    (box :class "hdrbox" :orientation "v" :space-evenly false :visible {display.mode == "hdr"}
+      (box :class "psecrow" :space-evenly false
+        (box :orientation "v" :space-evenly false :hexpand true
+          (label :class "dsection" :truncate false :halign "start" :text "Auto HDR")
+          (label :class "hdr-note" :halign "start" :wrap true :xalign 0
+                 :text {display.auto ? "Highlights stretched into HDR, everywhere" : "Plain HDR10"}))
+        (button :class "prefresh ${display.auto ? 'on' : ''}"
+                :onclick "~/.config/eww/scripts/panel-ctl.sh display autohdr"
+          {display.auto ? "󰄬 On" : "Off"}))
+
+      ;; ---------- Advanced options (collapsed by default) ----------
+      (button :class "advtoggle" :onclick "eww update display_adv=${!display_adv}"
+        (box :space-evenly false
+          (label :class "dsection adv-label" :truncate false :halign "start" :hexpand true :text "Advanced options")
+          (label :class "adv-chevron" :text {display_adv ? "󰅃" : "󰅀"})))
+      (revealer :reveal display_adv :transition "slidedown" :duration "180ms"
+        (box :class "advbox" :orientation "v" :space-evenly false
+          (box :class "psecrow" :space-evenly false
+            (box :orientation "v" :space-evenly false :hexpand true
+              (label :class "dsection" :truncate false :halign "start" :text "Compare")
+              (label :class "hdr-note" :halign "start" :text "Split screen: left without, right with Auto HDR"))
+            (button :class "prefresh ${display.compare ? 'on' : ''}"
+                    :onclick "~/.config/eww/scripts/panel-ctl.sh display compare"
+              {display.compare ? "󰡏 On" : "󰡏 Off"}))
+          (label :class "dsection" :truncate false :halign "start" :text "Colours")
+          (box :class "dvol" :space-evenly false
+            (label :class "dvol-icon" :text "󰏘")
+            (scale :class "dslider" :hexpand true :min 0 :max 101 :value {display.vivid}
+                   :tooltip "Accurate (left) to vivid like sRGB mode (60) and beyond"
+                   :onchange "~/.config/eww/scripts/display.py vivid {}")
+            (label :class "dvol-num bright-num" :text {display.vivid < 20 ? "Accurate" : display.vivid < 75 ? "Vivid" : "Extra"}))
+          (label :class "dsection" :truncate false :halign "start" :text "Shadows")
+          (box :class "dvol" :space-evenly false
+            (label :class "dvol-icon" :text "󰖔")
+            (scale :class "dslider" :hexpand true :min 0 :max 101 :value {display.shadows}
+                   :tooltip "Shadow depth: left = lifted, 50 = matches SDR mode, right = deeper blacks"
+                   :onchange "~/.config/eww/scripts/display.py shadows {}")
+            (label :class "dvol-num bright-num" :text "γ ${display.gamma}")))))
+
+    (box :class "dfoot" :space-evenly true
+      (button :class "dlink" :onclick "~/.config/eww/scripts/panel.sh close; wdisplays &" "Display layout"))))
+
+(defwindow display
+  :monitor 0
+  ;; tall enough for the HDR section (eww sizes a window once, when it opens)
+  :geometry (geometry :x "40px" :y "6px" :width "380px" :height "640px" :anchor "top right")
+  :stacking "overlay"
+  :namespace "eww-display"
+  :exclusive false
+  :focusable false
+  (displaypanel))

@@ -1,0 +1,55 @@
+;; Clipboard panel (Super+Shift+V). Backend: scripts/clip.py (cliphist history + pins)
+;; Pinned clips survive Clear and restarts; unpinned history is wiped at login.
+
+(defvar clip_open false)
+(defpoll clip :interval "3s" :run-while clip_open
+  :initial '{"pinned":[],"recent":[],"count":0}'
+  "~/.config/eww/scripts/clip.py status")
+
+(defwidget clipitem [kind text thumb copy pinned pin del]
+  (box :class "clipitem" :space-evenly false
+    (button :class "clipbody" :hexpand true :onclick copy :tooltip "Click to copy"
+      (box :space-evenly false
+        (image :visible {kind == "image" && thumb != ""} :path thumb :image-width 72 :image-height 48)
+        (label :class "cliptext" :visible {kind != "image" || thumb == ""} :halign "start" :hexpand true
+               :xalign 0 :wrap true :lines 2 :limit-width 80 :text text)
+        (label :class "clipsub" :visible {kind == "image"} :halign "start" :hexpand true :text text)))
+    (button :class "clipbtn ${pinned ? 'on' : ''}" :tooltip {pinned ? "Unpin" : "Pin (kept after Clear and restarts)"}
+            :onclick pin {pinned ? "󰐃" : "󰤱"})
+    (button :class "clipbtn del" :visible {del != ""} :tooltip "Delete" :onclick del "󰅖")))
+
+(defwidget clippanel []
+  (box :class "dolbycard clipcard" :orientation "v" :space-evenly false :valign "start"
+    (box :class "dhead" :space-evenly false
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "dtitle" :truncate false :halign "start" :text "Clipboard")
+        (label :class "dsub" :halign "start"
+               :text "${arraylength(clip.pinned)} pinned · ${clip.count} recent · click to copy"))
+      (button :class "dpower" :tooltip "Remove every unpinned clip"
+              :onclick "~/.config/eww/scripts/clip.py clear; eww update clip=\"$(~/.config/eww/scripts/clip.py status)\""
+        (box :space-evenly false
+          (label :class "dpower-icon" :text "󰃢")
+          (label :class "dpower-text" :text "Clear"))))
+    (scroll :vscroll true :hscroll false :height 470
+      (box :orientation "v" :space-evenly false
+        (label :class "dsection" :truncate false :halign "start" :visible {arraylength(clip.pinned) > 0} :text "Pinned")
+        (for p in {clip.pinned}
+          (clipitem :kind {p.kind} :text {p.text} :thumb {p.thumb} :pinned true :del ""
+                    :copy "~/.config/eww/scripts/clip.py copy-pin ${p.key}"
+                    :pin "~/.config/eww/scripts/panel-ctl.sh clip unpin ${p.key}"))
+        (label :class "dsection" :truncate false :halign "start" :text "Recent")
+        (label :class "pempty" :visible {clip.count == 0} :text "Nothing copied yet")
+        (for r in {clip.recent}
+          (clipitem :kind {r.kind} :text {r.text} :thumb {r.thumb} :pinned false
+                    :copy "~/.config/eww/scripts/clip.py copy ${r.id}"
+                    :pin "~/.config/eww/scripts/panel-ctl.sh clip pin ${r.id}"
+                    :del "~/.config/eww/scripts/panel-ctl.sh clip delete ${r.id}"))))))
+
+(defwindow clip
+  :monitor 0
+  :geometry (geometry :x "0px" :y "6px" :width "460px" :height "580px" :anchor "top center")
+  :stacking "overlay"
+  :namespace "eww-clip"
+  :exclusive false
+  :focusable false
+  (clippanel))

@@ -1,4 +1,5 @@
 @import "colors";
+@import "hdr";   // $glass / $panel: more opaque in HDR (written by scripts/display.py)
 
 * { all: unset; }
 
@@ -36,13 +37,18 @@ window { background-color: transparent; }
 
 /* ---------- dock ---------- */
 .dockbar {
-  background-color: rgba($surface, 0.16);            /* blurred by Hyprland behind it */
+  background-color: rgba($surface, $glass);            /* blurred by Hyprland behind it */
   border: 1px solid rgba($on_surface, 0.16);
   border-radius: 24px;
   padding: 8px 10px 4px 10px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);         /* kept under the blur threshold */
   transition: border-color 200ms ease;
 }
+
+/* transparent margin round the bar: room for the hover-grown icon (+24px) and the
+   old 14px gap above the screen edge (part of the hover area, see dock.yuck) */
+.dockwrap { padding: 0 16px 14px 16px; }
+.docktrigger { background-color: transparent; }
 
 .dockapp { margin: 0 2px; }
 
@@ -88,7 +94,7 @@ window { background-color: transparent; }
 /* ---------- now playing ---------- */
 .musiccard {
   margin-right: 8px;          /* shifts the card 4px left onto the centre line of the day name (Anurati sits ~4px left) */
-  background-color: rgba($surface, 0.16);
+  background-color: rgba($surface, $glass);
   border: 1px solid rgba($on_surface, 0.14);
   border-radius: 24px;
   padding: 12px 18px 12px 12px;
@@ -148,7 +154,7 @@ window { background-color: transparent; }
 
 /* ---------- stats rings ---------- */
 .statscard {
-  background-color: rgba($surface, 0.16);
+  background-color: rgba($surface, $glass);
   border: 1px solid rgba($on_surface, 0.14);
   border-radius: 20px;
   padding: 12px 8px 8px 8px;
@@ -168,3 +174,156 @@ window { background-color: transparent; }
   color: rgba($on_surface, 0.75);
   margin-top: 5px;
 }
+
+/* ---------- Dolby audio panel ---------- */
+.dolbycard {
+  background-color: rgba($surface, $panel);
+  border: 1px solid rgba($on_surface, 0.12);
+  border-radius: 22px;
+  padding: 18px;
+  font-family: "Quicksand";
+  color: $on_surface;
+}
+.dhead { margin-bottom: 6px; }
+.dtitle { font-size: 20px; font-weight: 700; color: $on_surface; }
+.dsub { font-size: 12px; font-weight: 500; color: rgba($on_surface, 0.6); }
+.dpower {
+  border-radius: 14px; padding: 6px 12px; margin: 2px 8px 0 0;
+  background-color: rgba($on_surface, 0.06);
+  border: 1px solid rgba($on_surface, 0.10);
+  color: rgba($on_surface, 0.55);
+  transition: all 200ms ease;
+}
+.dpower:hover { background-color: rgba($on_surface, 0.12); }
+.dpower.on { background-color: rgba($primary, 0.18); border-color: rgba($primary, 0.35); color: $primary; }
+.dpower-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 15px; margin-right: 6px; }
+.dpower-text { font-size: 12px; font-weight: 700; }
+.dbackdrop { background-color: rgba(0, 0, 0, 0.01); }
+.dclose {
+  font-family: "JetBrainsMono Nerd Font"; font-size: 16px; color: rgba($on_surface, 0.5);
+  min-width: 26px; min-height: 26px; border-radius: 13px; margin-top: 4px;
+}
+.dclose:hover { background-color: rgba($on_surface, 0.1); color: $on_surface; }
+
+.dsection {
+  font-size: 11px; font-weight: 700;
+  color: rgba($on_surface, 0.45); margin: 14px 0 8px 4px;
+}
+.dtile {
+  border-radius: 16px; padding: 10px 0 8px 0; margin: 0 3px;
+  background-color: rgba($on_surface, 0.06);
+  transition: background-color 200ms ease;
+}
+.dtile:hover { background-color: rgba($on_surface, 0.12); }
+.dtile.on { background-color: $primary; }
+.dtile-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 22px; color: $on_surface; }
+.dtile-name { font-size: 11px; font-weight: 600; margin-top: 4px; color: rgba($on_surface, 0.85); }
+.dtile.on .dtile-icon, .dtile.on .dtile-name { color: $on_primary; }
+
+.dpills { background-color: rgba($on_surface, 0.06); border-radius: 14px; padding: 4px; }
+.dpill {
+  border-radius: 10px; padding: 7px 0; font-size: 12px; font-weight: 600;
+  color: rgba($on_surface, 0.75);
+}
+.dpill:hover { background-color: rgba($on_surface, 0.08); }
+.dpill.on { background-color: rgba($primary, 0.22); color: $primary; }
+
+.dvol { padding: 0 4px; }
+.dvol-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 18px; color: $primary; min-width: 28px; }
+.dvol-num { font-size: 12px; font-weight: 600; min-width: 40px; color: rgba($on_surface, 0.75); }
+.dslider { margin: 0 8px; }
+.dslider trough { min-height: 6px; border-radius: 3px; background-color: rgba($on_surface, 0.14); }
+.dslider highlight { border-radius: 3px; background-color: $primary; }
+.dslider slider { min-width: 14px; min-height: 14px; border-radius: 7px; background-color: $on_surface; margin: -4px 0; }
+
+.dout { border-radius: 12px; padding: 9px 12px; margin-bottom: 4px; }
+.dout:hover { background-color: rgba($on_surface, 0.08); }
+.dout.on { background-color: rgba($primary, 0.14); }
+.dout-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 18px; min-width: 30px; color: rgba($on_surface, 0.8); }
+.dout.on .dout-icon, .dout-check { color: $primary; }
+.dout-check { font-family: "JetBrainsMono Nerd Font"; font-size: 16px; }
+.dout-name { font-size: 13px; font-weight: 600; }
+
+.dfoot { margin-top: 12px; }
+.dlink {
+  font-size: 12px; font-weight: 600; color: rgba($on_surface, 0.6);
+  border-radius: 10px; padding: 7px 0; margin: 0 3px;
+  background-color: rgba($on_surface, 0.05);
+}
+.dlink:hover { color: $on_surface; background-color: rgba($on_surface, 0.1); }
+
+.dolbycard.off .dtile, .dolbycard.off .dpills { opacity: 0.45; }
+
+/* ---------- Wi-Fi / Bluetooth panels (reuse the Dolby panel classes) ---------- */
+.psecrow { margin-right: 2px; }
+.prefresh {
+  font-family: "JetBrainsMono Nerd Font", "Quicksand"; font-size: 11px; font-weight: 600;
+  color: rgba($on_surface, 0.6); border-radius: 10px; padding: 3px 10px; margin-top: 8px;
+}
+.prefresh:hover { background-color: rgba($on_surface, 0.08); color: $on_surface; }
+.dout-sub { font-size: 11px; font-weight: 500; color: rgba($on_surface, 0.55); }
+.dout.on .dout-sub { color: rgba($primary, 0.85); }
+.plock { font-family: "JetBrainsMono Nerd Font"; font-size: 13px; color: rgba($on_surface, 0.45); margin-right: 8px; }
+.pempty { font-size: 12px; color: rgba($on_surface, 0.5); padding: 10px 0; }
+.douts { min-height: 10px; }
+.pbanner {
+  margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  background-color: rgba($primary, 0.14); border: 1px solid rgba($primary, 0.30);
+}
+.pbanner.warn { background-color: rgba(243, 139, 168, 0.12); border-color: rgba(243, 139, 168, 0.30); }
+.pbanner-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 20px; color: $primary; margin-right: 10px; }
+.pbanner.warn .pbanner-icon { color: #f38ba8; }
+.pbanner-title { font-size: 13px; font-weight: 700; }
+.pbanner-text { font-size: 11px; color: rgba($on_surface, 0.65); }
+.pbanner-btn {
+  font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 10px;
+  background-color: $primary; color: $on_primary;
+}
+.pbanner-btn:hover { background-color: rgba($primary, 0.85); }
+
+/* Display panel: night-light On button lights up like the other "on" states */
+.prefresh.on { color: $primary; background-color: rgba($primary, 0.14); }
+
+/* ---------- text prompt (prompt.yuck: Wi-Fi password, weather area) ---------- */
+.promptcard { padding: 20px; }
+.pinput-wrap {
+  background-color: rgba($on_surface, 0.06);
+  border: 1px solid rgba($on_surface, 0.12);
+  border-radius: 14px; padding: 4px 12px; margin: 14px 0 6px 0;
+}
+.pinput-wrap:focus-within { border-color: rgba($primary, 0.7); }
+.pinput-icon { font-family: "JetBrainsMono Nerd Font"; font-size: 16px; color: $primary; min-width: 26px; }
+.pinput {
+  background: transparent; border: none; box-shadow: none; outline: none;
+  color: $on_surface; caret-color: $primary;
+  font-family: "Quicksand"; font-size: 15px; font-weight: 600;
+  padding: 8px 4px; min-height: 22px;
+}
+.pinput selection { background-color: rgba($primary, 0.35); }
+.perror { color: #ffb4ab; font-size: 12px; font-weight: 600; margin: 2px 4px 4px 4px; }
+.phint { font-size: 11px; font-weight: 600; color: rgba($on_surface, 0.45); margin-left: 4px; }
+.pbackdrop { background-color: rgba(0, 0, 0, 0.01); }   /* dimming comes from Hyprland's dim_around */
+
+/* Display panel: HDR section */
+.hdrbox { margin-top: 2px; }
+.hdr-note { font-size: 11px; font-weight: 500; color: rgba($on_surface, 0.55); margin: 0 0 6px 2px; }
+.bright-num { min-width: 58px; }
+
+/* ---------- clipboard panel (clip.yuck) ---------- */
+.clipitem { border-radius: 12px; margin-bottom: 4px; }
+.clipitem:hover { background-color: rgba($on_surface, 0.06); }
+.clipbody { padding: 8px 10px; border-radius: 12px; }
+.cliptext { font-size: 13px; font-weight: 500; color: $on_surface; }
+.clipsub { font-size: 12px; font-weight: 600; color: rgba($on_surface, 0.6); margin-left: 10px; }
+.clipbtn { font-family: "JetBrainsMono Nerd Font"; font-size: 15px; min-width: 30px; min-height: 30px;
+           border-radius: 15px; color: rgba($on_surface, 0.45); margin: 0 2px; }
+.clipbtn:hover { background-color: rgba($on_surface, 0.1); color: $on_surface; }
+.clipbtn.on { color: $primary; }
+.clipbtn.del:hover { color: #ffb4ab; }
+
+/* Display panel: "Advanced options" dropdown */
+.advtoggle { border-radius: 12px; padding: 2px 4px; margin-top: 8px; }
+.advtoggle:hover { background-color: rgba($on_surface, 0.06); }
+.adv-label { margin-top: 0; }
+.adv-chevron { font-family: "JetBrainsMono Nerd Font"; font-size: 14px; color: rgba($on_surface, 0.6); }
+.advbox { padding: 2px 0 4px 0; }

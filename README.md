@@ -45,20 +45,47 @@ Don't run `chsh`: fish stays the login shell for Niri.
 | `config/eww`      | `~/.config/eww` (desktop widgets)    |
 | `config/matugen`  | `~/.config/matugen` (wallpaper colours) |
 | `local/share/icons/dock`, `local/share/fonts` | `~/.local/share/...` (dock icons, Quicksand + Michroma) |
+| `system/*`        | optional GRUB / SDDM / Plymouth themes, see [`system/README.md`](system/README.md) |
 
 ## Desktop widgets (eww)
 
 On an empty workspace the desktop shows a Rainmeter "Mond"-style clock, a now-playing card,
 system-stat rings and a mac-style dock, all frosted with Hyprland blur.
 
-- **Clock**: day / date / time plus a greeting and the weather (`config/eww/scripts/greet.sh`:
-  set `NAME`, and `CITY` if IP-based location is wrong). The day font is **Anurati**, which is
+- **Clock**: day / date / time plus a greeting and the weather for your area, e.g.
+  "24°C Overcast · Gachibowli, Hyderabad" (set `NAME` in `config/eww/scripts/greet.sh`).
+  The location comes from GeoClue (Wi-Fi positioning, or your phone's GPS shared over the
+  network), named with OpenStreetMap; weather is from Open-Meteo. IP location is often
+  hundreds of km off on mobile data, so **click the greeting to pin your area by name**
+  (it's dropped automatically when a precise fix shows you've moved). The day font is **Anurati**, which is
   personal-use only and not included: get it from <https://www.dafont.com/anurati.font>.
 - **Dock**: apps live in `~/.config/eww/dock-apps.json`. Left-click opens, **right-click picks an
   icon up and left-click on another drops it there** (the order is saved).
 - **Now playing**: cover art, cover-tinted card, progress bar and controls (needs the Plasma
   Integration extension, see above). The waybar music pill hides on empty workspaces.
 - Restart the widgets: `~/.config/eww/launch.sh`
+
+### Bar panels
+
+Right-click a waybar icon for its panel (click outside to close); left-click is the quick action.
+
+| Icon | Left-click | Right-click panel |
+|---|---|---|
+| Wi-Fi | Wi-Fi on/off | Networks, Ethernet, captive-portal sign-in |
+| Bluetooth | Bluetooth on/off | Paired and nearby devices |
+| Volume | Mute | "Dolby Atmos": EasyEffects profiles built from the laptop's Windows Dolby tuning, output picker |
+| Night light | Night light on/off | **Display**: HDR, colour mode (sRGB / Vivid / HDR), brightness, SDR brightness in HDR, night-light warmth |
+| Battery | Next power mode | (one item: power-mode icon + battery %, coloured by mode) |
+
+The screen runs at 10-bit colour; the Display panel's choices are saved in
+`~/.config/hypr/display.lua`, which `hyprland.lua` reads. When the bar gets crowded,
+`bar-fit.py` drops the song title first, then the Wi-Fi / Bluetooth names.
+
+### Games
+
+`game %command%` as a Steam launch option (`local/bin/game`): gamemode, plus `-g` gamescope,
+`-u` FSR upscaling, `-h` MangoHud, `-l N` fps cap. Hyprland gives game windows tearing,
+no blur and idle-inhibit.
 
 ### Wallpaper colours
 

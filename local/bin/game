@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# game — launch a game with gamemode, optionally inside gamescope / with MangoHud.
+#
+# Steam launch options:   game %command%            (plain, lowest overhead)
+#                         game -g %command%         (gamescope fullscreen, native 1920x1200)
+#                         game -g -u %command%      (render 1280x800, FSR-upscale to 1920x1200)
+#                         game -g -h %command%      (+ MangoHud overlay)
+# Wine / Lutris / .exe:   game -g wine "/path/to/Game.exe"
+#
+#   -g  run inside gamescope (fixes fullscreen/resolution/mouse-grab issues)
+#   -u  upscale: render at 2/3 res and FSR-upscale (big fps gain on the 860M)
+#   -h  MangoHud fps/frametime overlay (Right Shift+F12 toggles it)
+#   -l N  cap fps at N (e.g. -l 40 for steady frame pacing / less heat)
+#   -n  dry run: print the command instead of running it
+# With the Display panel on HDR + Auto HDR, -g also turns on gamescope HDR with
+# SDR->HDR inverse tone mapping (Auto HDR for SDR games).
+set -euo pipefail
+
+# panel's native mode, read from Hyprland; fallback to the laptop panel
+read -r W H < <(hyprctl monitors -j 2>/dev/null \
+    | python3 -c 'import json,sys; m=[m for m in json.load(sys.stdin) if m["focused"]][0]; print(m["width"], m["height"])' \
+    2>/dev/null || echo "1920 1200")
+
+gs=0 up=0 hud=0 cap=0 dry=0
+while getopts "guhl:n" o; do
+    case $o in
+        g) gs=1 ;; u) up=1; gs=1 ;; h) hud=1 ;; l) cap=$OPTARG ;; n) dry=1 ;;
+        *) sed -n '2,15p' "$0"; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+[ $# -gt 0 ] || { sed -n '2,15p' "$0"; exit 2; }
+
+# --- environment (only things that actually do something) ---
+export mesa_glthread=true          # threaded GL for OpenGL games (native or wined3d)
+export WINEDEBUG=${WINEDEBUG:--all} # silence Wine's fixme spam (small CPU win)
+export DXVK_LOG_LEVEL=${DXVK_LOG_LEVEL:-none}
+export VKD3D_DEBUG=${VKD3D_DEBUG:-none}
+# NTSYNC (/dev/ntsync) is picked up automatically by Wine 11 / Proton 10+.
+
+cmd=(gamemoderun "$@")
+
+if [ $gs -eq 1 ]; then
+    gsargs=(-W "$W" -H "$H" -f --force-grab-cursor)
+    if [ $up -eq 1 ]; then
+        gsargs+=(-w $((W * 2 / 3)) -h $((H * 2 / 3)) -F fsr)
+    else
+        gsargs+=(-w "$W" -h "$H")
+    fi
+    [ "$cap" -gt 0 ] && gsargs+=(-r "$cap")
+    [ $hud -eq 1 ] && gsargs+=(--mangoapp)
+    # Auto HDR (Display panel: HDR tile + Auto HDR on): HDR output, and SDR games
+    # get inverse tone mapping to 615 nits (the panel's measured peak), like Windows Auto HDR
+    if grep -qs '^ *mode = "hdr"' ~/.config/hypr/display.lua && grep -qs '^ *auto = true' ~/.config/hypr/display.lua; then
+        sdrn=$(grep -oP '^ *sdr_white = \K[0-9]+' ~/.config/hypr/display.lua 2>/dev/null || echo 200)   # your paper white
+        gsargs+=(--hdr-enabled --hdr-itm-enabled --hdr-itm-sdr-nits "$sdrn" --hdr-itm-target-nits 615)
+        export ENABLE_HDR_WSI=1 DXVK_HDR=1 PROTON_ENABLE_HDR=1
+    fi
+    cmd=(gamescope "${gsargs[@]}" -- "${cmd[@]}")
+else
+    # without gamescope, MangoHud does the fps cap (hidden overlay if -h not given)
+    if [ "$cap" -gt 0 ]; then
+        export MANGOHUD_CONFIG="${MANGOHUD_CONFIG:+$MANGOHUD_CONFIG,}fps_limit=$cap"
+        [ $hud -eq 1 ] || MANGOHUD_CONFIG+=",no_display"
+        hud=1
+    fi
+    [ $hud -eq 1 ] && cmd=(mangohud "${cmd[@]}")
+fi
+
+if [ $dry -eq 1 ]; then printf '%q ' "${cmd[@]}"; echo; exit 0; fi
+exec "${cmd[@]}"

@@ -1,16 +1,19 @@
 ;; Mond-style desktop clock for eww (Hyprland / Wayland)
 
-(defpoll day  :interval "10s" :initial "" `date +%A | tr '[:lower:]' '[:upper:]' | sed 's/./& /g; s/ $//'`)
-(defpoll date :interval "10s" :initial "" `date '+%d %B, %Y' | tr '[:lower:]' '[:upper:]'`)
+(defpoll day  :interval "60s" :initial "" `date +%A | tr '[:lower:]' '[:upper:]' | sed 's/./& /g; s/ $//'`)
+(defpoll date :interval "60s" :initial "" `date '+%d %B, %Y' | tr '[:lower:]' '[:upper:]'`)
 (defpoll greet :interval "60s" :initial "" "~/.config/eww/scripts/greet.sh")
-(defpoll time :interval "2s"  :initial "" `date +%H:%M`)
+;; window/workspace state from one event-driven hub: {"running": "classes…", "desktop": bool}
+(deflisten hypr :initial '{"running":"","desktop":false}' "~/.config/eww/scripts/hypr-events.py")
 
 (defwidget mond []
   (box :class "mondbox" :orientation "v" :space-evenly false :halign "center" :valign "center"
     (label :class "mond-day"  :truncate false :text day)
     (label :class "mond-date" :truncate false :text date)
-    (label :class "mond-time" :truncate false :text "- ${time} -")
-    (label :class "mond-greet" :truncate false :text greet)))
+    (label :class "mond-time" :truncate false :text "- ${formattime(EWW_TIME, '%H:%M')} -")
+    (eventbox :cursor "pointer" :tooltip "Click to set your area for the weather"
+              :onclick "~/.config/eww/scripts/weather.py pin &"
+      (label :class "mond-greet" :truncate false :text greet))))
 
 (defwindow mond
   :monitor 0
@@ -24,3 +27,8 @@
 (include "./dock.yuck")
 (include "./music.yuck")
 (include "./stats.yuck")
+(include "./dolby.yuck")
+(include "./panels.yuck")
+(include "./display.yuck")
+(include "./prompt.yuck")
+(include "./clip.yuck")

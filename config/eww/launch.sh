@@ -7,6 +7,7 @@ pkill -9 -x eww 2>/dev/null                   # force-stop anything that ignored
 eww daemon >/dev/null 2>&1
 sleep 0.5
 eww open mond >/dev/null 2>&1
-eww open dock >/dev/null 2>&1
+pkill -f 'eww/scripts/dock-auto.py' 2>/dev/null   # dock + its auto-hide (opens the dock itself)
+setsid -f ~/.config/eww/scripts/dock-auto.py >/dev/null 2>&1
 eww open music >/dev/null 2>&1
 eww open stats >/dev/null 2>&1

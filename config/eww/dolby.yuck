@@ -1,0 +1,79 @@
+;; Dolby-style audio panel (right-click the volume in waybar)
+;; backend: scripts/dolby.py (EasyEffects presets built from the laptop's Dolby tuning)
+
+(defvar dolby_open false)
+(defpoll dolby :interval "2s" :run-while dolby_open
+  :initial '{"enabled":true,"profile":"music","ieq":"off","outputs":[],"volume":0,"muted":false,"kind":""}'
+  "~/.config/eww/scripts/dolby.py status")
+
+(defwidget dprofile [id name icon]
+  (button :class "dtile ${dolby.enabled && dolby.profile == id ? 'on' : ''}"
+          :onclick "~/.config/eww/scripts/dolby-ctl.sh profile ${id}"
+    (box :orientation "v" :space-evenly false
+      (label :class "dtile-icon" :text icon)
+      (label :class "dtile-name" :text name))))
+
+(defwidget dieq [id name]
+  (button :class "dpill ${dolby.enabled && dolby.ieq == id ? 'on' : ''}"
+          :hexpand true
+          :onclick "~/.config/eww/scripts/dolby-ctl.sh ieq ${id}"
+    name))
+
+(defwidget dolbypanel []
+  (box :class "dolbycard ${dolby.enabled ? '' : 'off'}" :orientation "v" :space-evenly false :valign "start"
+    (box :class "dhead" :space-evenly false
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "dtitle" :truncate false :halign "start" :text "Dolby Atmos")
+        (label :class "dsub" :truncate false :halign "start" :text {dolby.enabled ? "Tuned for ${dolby.kind}" : "Off"}))
+      (button :class "dpower ${dolby.enabled ? 'on' : ''}"
+              :tooltip {dolby.enabled ? "Turn Dolby off" : "Turn Dolby on"}
+              :onclick "~/.config/eww/scripts/dolby-ctl.sh toggle"
+        (box :space-evenly false
+          (label :class "dpower-icon" :text "󰐥")
+          (label :class "dpower-text" :text {dolby.enabled ? "On" : "Off"}))))
+
+    (label :class "dsection" :truncate false :halign "start" :text "Profile")
+    (box :class "dtiles" :space-evenly true
+      (dprofile :id "dynamic" :name "Dynamic" :icon "󰓅")
+      (dprofile :id "movie"   :name "Movie"   :icon "󰿎")
+      (dprofile :id "music"   :name "Music"   :icon "󰝚")
+      (dprofile :id "game"    :name "Game"    :icon "󰊗")
+      (dprofile :id "voice"   :name "Voice"   :icon "󰍬"))
+
+    (label :class "dsection" :truncate false :halign "start" :text "Sound")
+    (box :class "dpills" :space-evenly true
+      (dieq :id "off"      :name "Natural")
+      (dieq :id "balanced" :name "Balanced")
+      (dieq :id "detailed" :name "Detailed")
+      (dieq :id "warm"     :name "Warm"))
+
+    (label :class "dsection" :truncate false :halign "start" :text "Volume")
+    (box :class "dvol" :space-evenly false
+      (button :class "dvol-icon" :onclick "~/.config/eww/scripts/dolby-ctl.sh mute"
+        {dolby.muted ? "󰝟" : dolby.volume > 66 ? "󰕾" : dolby.volume > 33 ? "󰖀" : "󰕿"})
+      (scale :class "dslider" :hexpand true :min 0 :max 101 :value {dolby.volume}
+             :onchange "~/.config/eww/scripts/dolby.py volume {}")
+      (label :class "dvol-num" :text "${dolby.volume}%"))
+
+    (label :class "dsection" :truncate false :halign "start" :text "Output")
+    (box :class "douts" :orientation "v" :space-evenly false
+      (for o in {dolby.outputs}
+        (button :class "dout ${o.active ? 'on' : ''}"
+                :onclick "~/.config/eww/scripts/dolby-ctl.sh sink ${o.name}"
+          (box :space-evenly false
+            (label :class "dout-icon" :text {o.icon})
+            (label :class "dout-name" :hexpand true :halign "start" :limit-width 30 :text {o.label})
+            (label :class "dout-check" :text {o.active ? "󰄬" : ""})))))
+
+    (box :class "dfoot" :space-evenly true
+      (button :class "dlink" :onclick "~/.config/eww/scripts/dolby-toggle.sh close; easyeffects &" "Advanced EQ")
+      (button :class "dlink" :onclick "~/.config/eww/scripts/dolby-toggle.sh close; pavucontrol &" "App volumes"))))
+
+(defwindow dolby
+  :monitor 0
+  :geometry (geometry :x "150px" :y "6px" :width "380px" :height "545px" :anchor "top right")
+  :stacking "overlay"
+  :namespace "eww-dolby"
+  :exclusive false
+  :focusable false
+  (dolbypanel))

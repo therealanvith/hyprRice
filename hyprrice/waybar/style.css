@@ -1,4 +1,5 @@
 @import "colors.css";
+@import "hdr.css";   /* @bar_bg / @tip_bg: more opaque in HDR (written by eww/scripts/display.py) */
 
 /* ===== GLOBAL ===== */
 * {
@@ -18,7 +19,7 @@ window#waybar {
 .modules-left,
 .modules-center,
 .modules-right {
-    background: alpha(@surface, 0.75);
+    background: @bar_bg;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.07);
     padding: 0 8px;
@@ -106,7 +107,7 @@ window#waybar {
 #custom-prev,
 #custom-media,
 #custom-next {
-    background: alpha(@surface, 0.75);
+    background: @bar_bg;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     color: @on_surface;
@@ -121,7 +122,7 @@ window#waybar {
 }
 
 #image.cover image {
-    background: alpha(@surface, 0.75);
+    background: @bar_bg;
     padding: 0 6px 0 10px;
     border-radius: 12px 0 0 12px;
 }
@@ -165,11 +166,13 @@ window#waybar {
 }
 
 /* ===== NETWORK ===== */
-#network {
+#network,
+#custom-net {
     color: @primary;
 }
 
-#network.disconnected {
+#network.disconnected,
+#custom-net.disconnected {
     color: #f38ba8;
 }
 
@@ -240,7 +243,7 @@ window#waybar {
 
 /* ===== TOOLTIPS ===== */
 tooltip {
-    background: alpha(@surface, 0.92);
+    background: @tip_bg;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     color: @on_surface;
@@ -258,28 +261,45 @@ tooltip {
 #power-profiles-daemon.performance { color: #f38ba8; }
 #power-profiles-daemon.power-saver { color: #a6e3a1; }
 #custom-nightlight.on { color: #f9e2af; }
+#custom-warp.off { color: alpha(@on_surface, 0.4); }
+#custom-warp.connecting { color: #f9e2af; }
+#custom-warp.on { color: @primary; }
 
 /* ===== RIGHT SIDE SPACING =====
    One rule for every item so the gaps are even and tight (overrides the
    per-module paddings above). Bluetooth is icon-only; details in tooltips. */
 #temperature,
 #network,
+#custom-net,
 #bluetooth,
+#custom-bt,
 #wireplumber,
 #battery,
 #power-profiles-daemon,
 #custom-nightlight,
+#custom-warp,
 #custom-dnd,
 #custom-power {
     padding: 4px 5px;
     margin: 0;
 }
 
-#bluetooth { color: @on_surface; }
-#bluetooth.connected { color: @primary; }
+#bluetooth, #custom-bt { color: @on_surface; }
+#bluetooth.connected, #custom-bt.connected { color: @primary; }
 #bluetooth.off,
-#bluetooth.disabled { color: alpha(@on_surface, 0.4); }
+#bluetooth.disabled,
+#custom-bt.off { color: alpha(@on_surface, 0.4); }
 
 #custom-power {
     padding: 4px 8px 4px 5px;
 }
+
+
+/* ===== BATTERY + POWER MODE (custom/battpower, battery-power.py) =====
+   colour follows the power mode; low battery overrides it */
+#custom-battpower { color: @primary; padding: 4px 5px; margin: 0; }
+#custom-battpower.power-saver { color: #a6e3a1; }
+#custom-battpower.performance { color: #f38ba8; }
+#custom-battpower.charging { color: #a6e3a1; }
+#custom-battpower.warning { color: #f9e2af; }
+#custom-battpower.critical { color: #f38ba8; animation: blink 1s step-start infinite; }

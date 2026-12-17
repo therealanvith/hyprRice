@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Mond
+Description=Minimal hyprlock-style login (matugen colours)
+Author=anvith
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

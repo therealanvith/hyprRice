@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Decide which media player the desktop widget and the waybar pill should show.
+
+Rules: a playing player beats a paused one; if several are playing, the one that
+started playing most recently wins; with nothing playing, the last one used stays.
+The browser's own MPRIS entry is dropped when plasma-browser-integration mirrors it.
+
+Writes the chosen player (as a `playerctl -p` name) to $XDG_RUNTIME_DIR/media-active.
+"""
+import os, subprocess, time
+
+OUT = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "media-active")
+BROWSERS = ("brave", "chromium", "chrome", "firefox", "vivaldi", "opera", "edge")
+MIRROR = "plasma-browser-integration"
+
+status, started, touched = {}, {}, {}
+current = None
+
+
+def pick():
+    live = {p: s for p, s in status.items() if s in ("Playing", "Paused")}
+    if MIRROR in live:
+        live = {p: s for p, s in live.items() if not p.split(".")[0] in BROWSERS}
+    if not live:
+        return None
+    playing = [p for p, s in live.items() if s == "Playing"]
+    if playing:
+        return max(playing, key=lambda p: (started.get(p, 0), p == current))
+    return max(live, key=lambda p: (touched.get(p, 0), p == current))
+
+
+def publish():
+    global current
+    new = pick()
+    if new != current:
+        current = new
+        tmp = OUT + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(new or "")
+        os.replace(tmp, OUT)
+        # wake the waybar pill now instead of at its next tick
+        subprocess.run(["pkill", "-USR1", "-f", "waybar/mediascroll.sh$"], stderr=subprocess.DEVNULL)
+
+
+def snapshot():
+    r = subprocess.run(["playerctl", "-a", "metadata", "--format", "{{playerInstance}}\t{{status}}"],
+                       capture_output=True, text=True)
+    out = {}
+    for line in r.stdout.splitlines():
+        if "\t" in line:
+            name, st = line.split("\t", 1)
+            out[name] = st
+    return out
+
+
+def update():
+    now = time.monotonic()
+    snap = snapshot()
+    for name, st in snap.items():
+        if st == "Playing" and status.get(name) != "Playing":
+            started[name] = now
+        if status.get(name) != st:
+            touched[name] = now
+    status.clear(); status.update(snap)
+    publish()
+
+
+def main():
+    # React to MPRIS events straight away (play/pause, players appearing or quitting);
+    # the 30 s timeout is only a safety net. playerctl --follow can't do this: it
+    # reports just one player.
+    import select
+    mon = subprocess.Popen(["dbus-monitor", "--session",
+                            "type='signal',interface='org.freedesktop.DBus.Properties',"
+                            "member='PropertiesChanged',path='/org/mpris/MediaPlayer2'",
+                            "type='signal',member='NameOwnerChanged',arg0namespace='org.mpris.MediaPlayer2'"],
+                           stdout=subprocess.PIPE, text=True, bufsize=1)
+    update()
+    while True:
+        ready, _, _ = select.select([mon.stdout], [], [], 30.0)
+        if ready:
+            if not mon.stdout.readline():
+                time.sleep(1); return main()          # monitor died: restart it
+            time.sleep(0.05)                          # let a burst of signals land
+            while select.select([mon.stdout], [], [], 0)[0]:
+                if not mon.stdout.readline():
+                    break
+        update()
+        if ready:   # something changed (track, play/pause…): let the waybar pill re-read now
+            subprocess.run(["pkill", "-USR1", "-f", "waybar/mediascroll.sh$"], stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()

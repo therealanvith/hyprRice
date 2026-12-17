@@ -4,12 +4,12 @@
   "~/.config/eww/scripts/music.sh")
 
 ;; playback position, only polled while playing
-(defpoll mpos :interval "1s" :run-while {music.status == "Playing"}
+(defpoll mpos :interval "1s" :run-while {music.status == "Playing" && hypr.desktop}
   :initial "{\"pct\":0,\"pos\":\"0:00\",\"len\":\"0:00\"}"
   "~/.config/eww/scripts/music-pos.sh")
 
 (defwidget eq []
-  (box :class {music.status == "Playing" ? "eq playing" : "eq"} :orientation "h" :space-evenly false
+  (box :class {music.status == "Playing" && hypr.desktop ? "eq playing" : "eq"} :orientation "h" :space-evenly false
        :valign "center" :halign "end" :hexpand true
     (box :class "eqbar b1" :valign "end")
     (box :class "eqbar b2" :valign "end")
@@ -31,10 +31,10 @@
       (centerbox :class "musicrow" :orientation "h"
         (label :class "mtime" :xalign 0 :text {mpos.pos})
         (box :class "musicctl" :orientation "h" :space-evenly false :halign "center"
-          (button :class "mbtn" :tooltip "Previous" :onclick "playerctl -p plasma-browser-integration,%any previous &" "󰒮")
-          (button :class "mbtn play" :tooltip "Play / Pause" :onclick "playerctl -p plasma-browser-integration,%any play-pause &"
+          (button :class "mbtn" :tooltip "Previous" :onclick "~/.local/bin/mediactl previous &" "󰒮")
+          (button :class "mbtn play" :tooltip "Play / Pause" :onclick "~/.local/bin/mediactl play-pause &"
             {music.status == "Playing" ? "󰏤" : "󰐊"})
-          (button :class "mbtn" :tooltip "Next" :onclick "playerctl -p plasma-browser-integration,%any next &" "󰒭"))
+          (button :class "mbtn" :tooltip "Next" :onclick "~/.local/bin/mediactl next &" "󰒭"))
         (label :class "mtime" :xalign 1 :text {mpos.len})))))
 
 (defwindow music

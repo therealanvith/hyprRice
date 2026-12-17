@@ -1,0 +1,63 @@
+// Arch logo fades in; five dots chase each other round a ring below it (Windows-style)
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+k  = sh / 1200;
+
+logo_img = Image("logo.png");
+logo_img = logo_img.Scale(logo_img.GetWidth() * k, logo_img.GetHeight() * k);
+logo = Sprite(logo_img);
+logo.SetPosition(sw / 2 - logo_img.GetWidth() / 2, sh / 2 - logo_img.GetHeight() / 2 - 110 * k, 10);
+logo.SetOpacity(0);
+
+dot_img = Image("dot.png");
+dot_img = dot_img.Scale(dot_img.GetWidth() * k, dot_img.GetHeight() * k);
+cx = sw / 2;
+cy = sh / 2 + 170 * k;
+r  = 26 * k;
+N  = 5;
+T  = 230;          // frames per cycle (~4.6 s at 50 fps)
+GAP = 7;           // frames between dots
+for (i = 0; i < N; i++) {
+  dot[i] = Sprite(dot_img);
+  dot[i].SetOpacity(0);
+  dot[i].SetZ(10);
+}
+
+t = 0;
+fun refresh() {
+  t++;
+  logo.SetOpacity(Math.Min(t / 50, 1));
+  for (i = 0; i < N; i++) {
+    u = t - 40 - i * GAP;                 // ring starts after the logo is in
+    if (u < 0) { dot[i].SetOpacity(0); }
+    else {
+      f = u / T; f = f - Math.Int(f);     // 0..1 through the cycle
+      if (f > 0.80) { dot[i].SetOpacity(0); }
+      else {
+        p = f / 0.80;                      // 0..1 while visible: two laps
+        a = p * 4 * Math.Pi;
+        a = a - 0.55 * Math.Sin(a);        // slow at the bottom, fast over the top
+        x = cx - r * Math.Sin(a);
+        y = cy + r * Math.Cos(a);
+        dot[i].SetPosition(x - dot_img.GetWidth() / 2, y - dot_img.GetHeight() / 2, 10);
+        o = 1;
+        if (p < 0.04) o = p / 0.04;
+        if (p > 0.94) o = (1 - p) / 0.06;
+        dot[i].SetOpacity(o);
+      }
+    }
+  }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+// password prompt (only if a disk is ever encrypted)
+fun display_password(prompt, bullets) {
+  s = ""; for (i = 0; i < bullets; i++) s += "*";
+  pw = Sprite(Image.Text(prompt + "  " + s, 1, 1, 1));
+  pw.SetPosition(sw / 2 - pw.GetImage().GetWidth() / 2, cy + 80 * k, 20);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+fun display_normal() { pw = NULL; }
+Plymouth.SetDisplayNormalFunction(display_normal);

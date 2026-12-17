@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Arch Ring
+Description=Arch logo with a Windows-style spinning dot ring
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/archring
+ScriptFile=/usr/share/plymouth/themes/archring/archring.script

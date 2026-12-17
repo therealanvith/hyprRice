@@ -2,61 +2,61 @@
   {
     "name": "Calculator",
     "desktop": "org.gnome.Calculator",
-    "icon": "~/.local/share/icons/dock/calculator-dark.png",
+    "icon": "~/.local/share/icons/dock/dark/calculator.png",
     "cls": "org.gnome.calculator|gnome-calculator"
   },
   {
-    "name": "Dolphin",
-    "desktop": "org.kde.dolphin",
-    "icon": "/usr/share/icons/hicolor/scalable/apps/org.kde.dolphin.svg",
-    "cls": "org.kde.dolphin"
+    "name": "Files",
+    "desktop": "org.gnome.Nautilus",
+    "icon": "~/.local/share/icons/dock/dark/files.png",
+    "cls": "org.gnome.nautilus|nautilus"
   },
   {
     "name": "Brave",
     "desktop": "brave-browser",
-    "icon": "/usr/share/icons/hicolor/256x256/apps/brave-desktop.png",
+    "icon": "~/.local/share/icons/dock/dark/brave.png",
     "cls": "brave-browser"
   },
   {
     "name": "Chrome",
     "desktop": "google-chrome",
-    "icon": "/usr/share/icons/hicolor/256x256/apps/google-chrome.png",
+    "icon": "~/.local/share/icons/dock/dark/chrome.png",
     "cls": "google-chrome"
   },
   {
     "name": "VS Code",
     "desktop": "code",
-    "icon": "/usr/share/pixmaps/vscode.png",
+    "icon": "~/.local/share/icons/dock/dark/vscode.png",
     "cls": "code|code-oss"
   },
   {
     "name": "Kitty",
     "desktop": "kitty",
-    "icon": "/usr/share/icons/hicolor/scalable/apps/org.gnome.Terminal.svg",
+    "icon": "~/.local/share/icons/dock/dark/terminal.png",
     "cls": "kitty"
   },
   {
-    "name": "System Monitor",
-    "desktop": "org.gnome.SystemMonitor",
-    "icon": "/usr/share/icons/hicolor/scalable/apps/org.gnome.SystemMonitor.svg",
-    "cls": "org.gnome.systemmonitor|gnome-system-monitor"
+    "name": "Mission Center",
+    "desktop": "io.missioncenter.MissionCenter",
+    "icon": "~/.local/share/icons/dock/dark/monitor.png",
+    "cls": "io.missioncenter.missioncenter"
   },
   {
     "name": "Spotify",
-    "desktop": "brave-pjibgclleladliembfgfagdaldikeohf-Default",
-    "icon": "~/.local/share/icons/hicolor/256x256/apps/brave-pjibgclleladliembfgfagdaldikeohf-Default.png",
-    "cls": "brave-pjibgclleladliembfgfagdaldikeohf-default"
+    "desktop": "spotify",
+    "icon": "~/.local/share/icons/dock/dark/spotify.png",
+    "cls": "spotify"
   },
   {
     "name": "WhatsApp",
     "desktop": "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default",
-    "icon": "~/.local/share/icons/dock/whatsapp-dark.png",
+    "icon": "~/.local/share/icons/dock/dark/whatsapp.png",
     "cls": "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-default"
   },
   {
     "name": "Instagram",
     "desktop": "chrome-akpamiohjfcnimfljfndmaldlcfphjmp-Default",
-    "icon": "~/.local/share/icons/dock/instagram-dark.png",
+    "icon": "~/.local/share/icons/dock/dark/instagram.png",
     "cls": "chrome-akpamiohjfcnimfljfndmaldlcfphjmp-default"
   }
 ]

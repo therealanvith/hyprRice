@@ -19,12 +19,12 @@
 
     "modules-right": [
         "temperature",
-        "network",
-        "bluetooth",
+        "custom/net",
+        "custom/bt",
         "wireplumber",
-        "battery",
-        "power-profiles-daemon",
+        "custom/battpower",
         "custom/nightlight",
+        "custom/warp",
         "custom/dnd",
         "custom/power"
     ],	
@@ -88,14 +88,33 @@
         "format-critical": "󰔏 {temperatureC}°C"
     },
 
+    // Wi-Fi / Bluetooth labels that shrink to icons when the bar is crowded (bar-fit.py)
+    "custom/net": {
+        "exec": "~/.config/hyprrice/waybar/netbt.sh net",
+        "return-type": "json",
+        "interval": 2,
+        "signal": 11,
+        "on-click": "~/.config/eww/scripts/net.py toggle",
+        "on-click-right": "~/.config/eww/scripts/panel.sh net"
+    },
+
+    "custom/bt": {
+        "exec": "~/.config/hyprrice/waybar/netbt.sh bt",
+        "return-type": "json",
+        "interval": 60,
+        "signal": 12,
+        "on-click": "rfkill toggle bluetooth",
+        "on-click-right": "~/.config/eww/scripts/panel.sh bt"
+    },
+
     "network": {
         "interface": "wlan0",
         "format-wifi": " {essid}",
         "format-ethernet": " Ethernet",
         "format-disconnected": "󰖪 Disconnected",
         "tooltip-format-wifi": "{essid}  ·  {signalStrength}%  {bandwidthDownBits}  {bandwidthUpBits}",
-        "on-click": "nmcli radio wifi toggle",
-        "on-click-right": "kitty --class float-term -e nmtui"
+        "on-click": "~/.config/eww/scripts/net.py toggle",
+        "on-click-right": "~/.config/eww/scripts/panel.sh net"
     },
 
     "bluetooth": {
@@ -107,7 +126,7 @@
         "tooltip-format-enumerate-connected": "{device_alias}",
         "format-connected": " {device_alias}",
         "on-click": "rfkill toggle bluetooth",
-        "on-click-right": "blueman-manager",
+        "on-click-right": "~/.config/eww/scripts/panel.sh bt",
         "tooltip-format": "{controller_address} | {num_connections} connected"
     },
 
@@ -116,15 +135,26 @@
         "format": "{icon} {volume}%",
         "format-muted": "󰝟 Muted",
         "format-icons": ["󰕿", "󰖀", "󰕾"],
-        "on-click": "pavucontrol"
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "~/.config/eww/scripts/dolby-toggle.sh"
+    },
+
+    "custom/warp": {
+        "format": "{}",
+        "return-type": "json",
+        "exec": "~/.config/hyprrice/waybar/warp.sh status",
+        "on-click": "~/.config/hyprrice/waybar/warp.sh toggle",
+        "interval": 15,
+        "signal": 10
     },
 
     "custom/dnd": {
         "format": "{}",
         "return-type": "json",
         "exec": "~/.config/hyprrice/waybar/dnd.sh status",
-        "on-click": "~/.config/hyprrice/waybar/dnd.sh toggle",
-        "interval": 2,
+        "on-click": "~/.config/hyprrice/waybar/dnd.sh toggle; pkill -RTMIN+13 -x waybar",
+        "interval": 60,
+        "signal": 13,
         "tooltip": false
     },
 
@@ -139,12 +169,20 @@
         }
     },
 
+    "custom/battpower": {
+        "exec": "~/.config/hyprrice/waybar/battery-power.py",
+        "return-type": "json",
+        "on-click": "~/.config/hyprrice/waybar/battery-power.py cycle",
+        "on-click-right": "~/.config/hyprrice/waybar/battery-power.py cycle"
+    },
+
     "custom/nightlight": {
         "exec": "~/.local/bin/nightlight.sh status",
         "return-type": "json",
         "interval": 60,
         "signal": 9,
-        "on-click": "~/.local/bin/nightlight.sh toggle"
+        "on-click": "~/.local/bin/nightlight.sh toggle",
+        "on-click-right": "~/.config/eww/scripts/panel.sh display"
     },
 
     "battery": {
